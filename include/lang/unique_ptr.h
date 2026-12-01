@@ -34,9 +34,9 @@ namespace lang
 
 		void swap(T*, T&); //51
 
-		T& operator=(const T&); //58
+		T& operator=(const T&&); //58
 
-		T* get(); //68
+		T* get() const; //68
 
 		typedef T** safe_bool_t; //74
 
