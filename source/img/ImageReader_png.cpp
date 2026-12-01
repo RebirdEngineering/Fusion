@@ -23,14 +23,14 @@ static void errorhandler( struct png_struct_def* pngptr, const char* text)
 {
     //Debug::printf("ERROR:  PNG: %s\n"); //[ADD] printout from SSTV [OLD]
 	//InputStream* in = reinterpret_cast<InputStream*>(png_get_io_ptr(pngptr));
-	//LANG_LOG("PNG", LANG_LOG_PRIORITY_ERROR, "%s (offset %zu in file %s)", text, in->toString()); //28
+	//LANG_LOG_ERROR("PNG", "%s (offset %zu in file %s)", text, in->toString()); //28
 }
 
 static void warninghandler( struct png_struct_def* pngptr, const char* text )
 {
     //Debug::printf("WARN:  PNG: %s\n"); //[ADD] printout from SSTV
 	//InputStream* in = reinterpret_cast<InputStream*>(png_get_io_ptr(pngptr));
-	//LANG_LOG("PNG", LANG_LOG_PRIORITY_WARN, "%s (offset %zu in file %s)", text, in->toString()); //34
+	//LANG_LOG_WARNING("PNG", "%s (offset %zu in file %s)", text, in->toString()); //34
 }
 
 void ImageReader::readHeader_png() //Correct?

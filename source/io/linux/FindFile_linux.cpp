@@ -12,7 +12,7 @@ namespace io
 
 int error_func(const char* msg, int errorNum) //23
 {
-	LANG_LOG("FindFile", LANG_LOG_PRIORITY_ERROR, "error_func(% d) : % s", errorNum, msg); //25
+	LANG_LOG_ERROR("FindFile", "error_func(% d) : % s", errorNum, msg); //25
 	return 0;
 }
 
@@ -139,7 +139,7 @@ private:
 		{
 			int error = errno; //152
 			if (stat(m_glob.gl_pathv[i], &stats))
-				LANG_LOG("FindFile", LANG_LOG_PRIORITY_ERROR, "stat(\"%s\") failed with %s", m_glob.gl_pathv[i], strerror(error)); //154
+				LANG_LOG_ERROR("FindFile", "stat(\"%s\") failed with %s", m_glob.gl_pathv[i], strerror(error)); //154
 			else if ((stats.st_mode & 0xF000) == S_IFDIR)
 				m_subdirs.push_back(PathName(m_glob.gl_pathv[i]).toString()); //156
 		}

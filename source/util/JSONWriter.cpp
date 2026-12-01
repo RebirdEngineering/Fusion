@@ -74,7 +74,7 @@ void JSONWriter::visit(const std::string& name, double d, int64_t) //76
 	}
 
 	else
-		LANG_LOG("", LANG_LOG_PRIORITY_ERROR, "JSONWriter::visit(string,double,int64_t) - Printing a value didn't result in output."); //92
+		LANG_LOG_ERROR("", "JSONWriter::visit(string,double,int64_t) - Printing a value didn't result in output."); //92
 }
 
 void JSONWriter::visit(const std::string& name, const std::string& str) //96

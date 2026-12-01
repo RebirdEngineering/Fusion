@@ -138,7 +138,7 @@ int AudioReader::readData_mp3(void* data, int offset, int sizerequested) //77
     assert(ret == MPG123_DONE || ret == MPG123_NEED_MORE || ret == MPG123_OK); //134
     assert(ret == MPG123_DONE || ret == MPG123_NEED_MORE || ret == MPG123_OK); //146
     return outmemory - data;
-    LANG_LOG_DEBUG("Audio", LANG_LOG_PRIORITY_ERROR, "AudioReader::readData_mp3() ANOMALOUS BUFFER READ, returned len: %d", mlen); //119 (ABC 3.0.1 OSX)*/
+    LANG_LOG_PRIORITY_ERROR("Audio", "AudioReader::readData_mp3() ANOMALOUS BUFFER READ, returned len: %d", mlen); //119 (ABC 3.0.1 OSX)*/
     assert("AudioReader::readData_mp3(void* data, int offset, int sizerequested) is not yet decompiled.");
     return 1;
 }

@@ -254,7 +254,7 @@ namespace audio
             //CreateEventW(0, FALSE, TRUE, 0);
             //void* p;
             HRESULT hr; // = IDirectSoundBuffer_QueryInterface(buffer, &IID_IDirectSoundNotify, p);
-            LANG_LOG("Audio", LANG_LOG_PRIORITY_ERROR, "Failed to retrieve the IDirectSoundNotify interface (hr=%d)", hr); //345
+            LANG_LOG_ERROR("Audio", "Failed to retrieve the IDirectSoundNotify interface (hr=%d)", hr); //345
         }
 	};
 

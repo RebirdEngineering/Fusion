@@ -25,7 +25,7 @@ int getAttributes(std::string path, WIN32_FILE_ATTRIBUTE_DATA data) //466250 | R
 
 	if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
 	{
-		LANG_LOG_DEBUG("BasicFileSystem", LANG_LOG_PRIORITY_WARN, "GetFileAttributesExW: %s", ); //49 (ABC 4.0.0 PC and WP8)
+		LANG_LOG_WARNING("BasicFileSystem", "GetFileAttributesExW: %s", ); //49 (ABC 4.0.0 PC and WP8)
 	}
 
 	return -1;

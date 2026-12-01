@@ -119,7 +119,7 @@ namespace gr
 		if (mtxVar->IsValid())
 			mtxVar->SetMatrix((float*)&value); //?
 		else
-			LANG_LOG("DX11", LANG_LOG_PRIORITY_ERROR, "MATRIX %s IS NOT VALID", name); //198
+			LANG_LOG_ERROR("DX11", "MATRIX %s IS NOT VALID", name); //198
 	}
 
 	void DX11_Shader::setMatrix(ParamType param, const float4x4& value) //1000BBA0

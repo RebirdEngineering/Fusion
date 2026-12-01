@@ -26,13 +26,13 @@ static void flushfunc( png_structp )
 static void errorhandler( struct png_struct_def*, const char* )
 {
     //Debug::printf("ERROR:  PNG: %s\n"); //[ADD] Assuming this is here from SSTV
-	LANG_LOG_DEBUG("", LANG_LOG_PRIORITY_ERROR, "ERROR:  PNG: %s\n");
+	//LANG_LOG_ERROR("", "ERROR:  PNG: %s\n");
 }
 
 static void warninghandler( struct png_struct_def*, const char* )
 {
     //Debug::printf("WARN:  PNG: %s\n"); //[ADD] Assuming this is here from SSTV
-	LANG_LOG_DEBUG("", LANG_LOG_PRIORITY_DEBUG, "WARN:  PNG: %s\n");
+	//LANG_LOG_WARNING("", "WARN:  PNG: %s\n");
 }
 
 void ImageWriter::writePNG( OutputStream& out, const void* data, int width, int height, SurfaceFormat srcformat )

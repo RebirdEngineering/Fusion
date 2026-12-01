@@ -212,7 +212,7 @@ CompoSpriteSet* SheetLoaderJSON::loadCompositeSet(InputStream& compoInputStream,
 					if (sprite)
 						compoSprite->addSprite(spriteId, compoId, sprite, pos, scale, flip, angle);
 					else
-						LANG_LOG("", LANG_LOG_PRIORITY_ERROR, "Could not find sprite %s", spriteId); //262
+						LANG_LOG_ERROR("", "Could not find sprite %s", spriteId); //262
 				}
 
 				dstSet->add(c.getString("name"), compoSprite); //268

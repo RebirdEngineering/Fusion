@@ -30,7 +30,7 @@ public:
 
 static Data* s_data; //41
 
-static std::string stringify(const char* fmt, va_list args) //43
+std::string stringify(const char* fmt, va_list args) //43
 {
 	s_data->mutex.lock();
 	if (vsnprintf(s_data->buffer.data(), s_data->buffer.size(), fmt, args) + 1 < 0)
@@ -43,7 +43,7 @@ static std::string stringify(const char* fmt, va_list args) //43
 	return s_data->buffer.data(); //?
 }
 
-static void log(const std::string& tag, const char* file, const char* function, int line, int priority, const char* message, ...) //59 | Correct? | 4F2C50
+void log(const std::string& tag, const char* file, const char* function, int line, int priority, const char* message, ...) //59 | Correct? | 4F2C50
 {
 	if (!s_data)
 		return;
@@ -69,12 +69,12 @@ static void log(const std::string& tag, const char* file, const char* function, 
 	}
 }
 
-static void addListener(Listener* listener) //107
+void addListener(Listener* listener) //107
 {
 	s_data->listeners.insert(listener);
 }
 
-static void removeListener(Listener* listener) //115
+void removeListener(Listener* listener) //115
 {
 	if (!s_data)
 		return;
@@ -83,16 +83,16 @@ static void removeListener(Listener* listener) //115
 	s_data = 0; //?
 }
 
-static const char* priorityToString(int prio) //128
+const char* priorityToString(int prio) //128
 {
 	switch (prio)
 	{
-	case 0: return "AUDIT";
-	case 1: return "ERROR";
-	case 2: return "WARNING";
-	case 3: return "INFO";
-	case 4: return "DEBUG";
-	case 5: return "VERBOSE";
+	case LANG_LOG_PRIORITY_AUDIT: return "AUDIT";
+	case LANG_LOG_PRIORITY_ERROR: return "ERROR";
+	case LANG_LOG_PRIORITY_WARNING: return "WARNING";
+	case LANG_LOG_PRIORITY_INFO: return "INFO";
+	case LANG_LOG_PRIORITY_DEBUG: return "DEBUG";
+	case LANG_LOG_PRIORITY_VERBOSE: return "VERBOSE";
 	default: return "UNKNOWN";
 	}
 }
@@ -103,7 +103,7 @@ namespace analytics
 {
 	static std::set<Listener*>* s_listeners; //148
 
-	static void log(const std::string& eventname, const std::map<std::string, std::string>& params) //151
+	void log(const std::string& eventname, const std::map<std::string, std::string>& params) //151
 	{
 		if (!s_listeners)
 			return;
@@ -118,7 +118,7 @@ namespace analytics
 		}
 	}
 
-	static void logCommon(const std::string& eventname, const std::map<std::string, std::string>& params) //TODO | Not on iOS.
+	void logCommon(const std::string& eventname, const std::map<std::string, std::string>& params) //TODO | Not on iOS.
 	{
 		//if (!s_listeners)
 		//	return;
@@ -133,7 +133,7 @@ namespace analytics
 		//}
 	}
 
-	static void addListener(Listener* listener) //179
+	void addListener(Listener* listener) //179
 	{
 		if (!s_listeners)
 			s_listeners = new std::set<Listener*>;
@@ -141,7 +141,7 @@ namespace analytics
 		s_listeners->insert(listener);
 	}
 
-	static void removeListener(Listener* listener) //187
+	void removeListener(Listener* listener) //187
 	{
 		if (!s_listeners)
 			return;

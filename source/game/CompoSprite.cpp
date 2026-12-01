@@ -156,7 +156,7 @@ CompoSprite::Entry& CompoSprite::getSpriteEntry(int index) //228
 CompoSprite::Entry& CompoSprite::getSpriteEntry(const std::string& spriteId) //233
 {
     if (!&m_namedSprites.find(spriteId)) //235
-        LANG_LOG("", LANG_LOG_PRIORITY_ERROR, "Composite part(%s) not found!", spriteId); //237
+        LANG_LOG_ERROR("", "Composite part(%s) not found!", spriteId); //237
 
     return *m_namedSprites[spriteId]; //240
 }

@@ -36,7 +36,7 @@ public:
 	{
 		if (!SetEvent(m_mutex))
 		{
-			LANG_LOG("lang::Signal", LANG_LOG_PRIORITY_ERROR, "SetEvent: %s", GetLastError()); //46
+			LANG_LOG_ERROR("lang::Signal", "SetEvent: %s", GetLastError()); //46
 			abort();
 		}
 	}
@@ -45,7 +45,7 @@ public:
 	{
 		if (!ResetEvent(m_mutex))
 		{
-			LANG_LOG("lang::Signal", LANG_LOG_PRIORITY_ERROR, "ResetEvent: %s", GetLastError()); //57
+			LANG_LOG_ERROR("lang::Signal", "ResetEvent: %s", GetLastError()); //57
 			abort();
 		}
 	}
@@ -68,11 +68,11 @@ public:
 		{
 			if (res == WAIT_FAILED)
 			{
-				LANG_LOG("lang::Signal", LANG_LOG_PRIORITY_ERROR, "WaitForSingleObjectEx: %s", GetLastError()); //113
+				LANG_LOG_ERROR("lang::Signal", "WaitForSingleObjectEx: %s", GetLastError()); //113
 				abort();
 			}
 
-			LANG_LOG("lang::Signal", LANG_LOG_PRIORITY_ERROR, "Unexpected %d from WaitForSingleObjectEx.", res); //121
+			LANG_LOG_ERROR("lang::Signal", "Unexpected %d from WaitForSingleObjectEx.", res); //121
 			abort();
 		}
 
@@ -143,7 +143,7 @@ public:
 			const uint32_t elapsed;
 			if (m_mutex->pthread_mutex_lock())
 			{
-				//LANG_LOG("lang::Signal", LANG_LOG_PRIORITY_ERROR, "%s: pthread_mutex_lock: %d"); //226
+				//LANG_LOG_ERROR("lang::Signal", "%s: pthread_mutex_lock: %d"); //226
 				abort();
 			}*/
 		};
@@ -178,7 +178,7 @@ public:
 			int res = pthread_cond_wait(m_cond, m_mutex);
 			if (res)
 			{
-				LANG_LOG("lang::Signal", LANG_LOG_PRIORITY_ERROR, "wait: pthread_cond_wait: %d", res); //259
+				LANG_LOG_ERROR("lang::Signal", "wait: pthread_cond_wait: %d", res); //259
 				abort();
 			}
 		}*/
@@ -207,7 +207,7 @@ public:
 		//from_msec(); //293
 		
 		//POSIX
-		//LANG_LOG("lang::Signal", LANG_LOG_PRIORITY_ERROR, "wait(timeout): pthread_cond_wait: %d"); //302
+		//LANG_LOG_ERROR("lang::Signal", "wait(timeout): pthread_cond_wait: %d"); //302
 		//abort(); //303
 
 		return false;

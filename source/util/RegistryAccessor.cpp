@@ -80,7 +80,7 @@ RegistryAccessor::RegistryAccessor() :
 				//s_data = json.parse(); //93
 			}
 			else
-				LANG_LOG("", LANG_LOG_PRIORITY_ERROR, "Registry load failed because the file seems to be corrupted"); //99
+				LANG_LOG_ERROR("", "Registry load failed because the file seems to be corrupted"); //99
 		}
 
 		catch (const JSON::JSONException& e) //103

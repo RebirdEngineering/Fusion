@@ -47,8 +47,8 @@ Throwable::Throwable( const Format& msg ) : //21-26
 	m_msg( msg )
 {
 	char buf[256];
-	msg.format( buf, sizeof(buf) );
-	LANG_LOG_DEBUG("", LANG_LOG_PRIORITY_WARN, "Created Throwable( \"%s\" )\n", buf);
+	msg.format( buf, sizeof(buf) ); //23
+	LANG_LOG_WARNING("", "Created Throwable( \"%s\" )\n", buf); //Doesn't appear on retail 4.1.0? | 26 ABS 3.1.1 OSX
 }
 
 const Format& Throwable::getMessage() const

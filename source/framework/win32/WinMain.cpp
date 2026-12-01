@@ -2,7 +2,6 @@
 #include <gr/Context.h> //We don't include renderer contexts since WinMain loads it from gr*.dll
 #include <gr/GraphicsException.h>
 #include <lang/System.h>
-#include <lang/Exception.h>
 #include <framework/App.h>
 #include <pf/TextInput.h>
 #include <framework/VisualStudioLogger.h>
@@ -32,7 +31,7 @@ using namespace framework;
 
 
 class OSWin32 : //Not in framework namespace?
-	public OSInterface
+	public framework::OSInterface
 {
 public:
 	void							loadShaders(const std::string& path, bool recursesubdirs);
@@ -295,6 +294,230 @@ static PFN_CloseTouchInputHandle s_closeTouchInputHandle; //5B1BA0
 //?; //5B1BF8
 //?; //5B1C04
 
+static void deinit() //537780
+{
+	if (!s_5B1B92)
+		return;
+
+	ClipCursor(0);
+	s_5B1B92 = true;
+	//s_1?
+	//s_2?x
+	//s_3x = 0 //?
+
+	s_config = App::Configuration(); //446900 (create config)->5360B0(assign config)
+
+	if (App::initialized())
+		App::deleteApp();
+
+	if (s_context)
+		s_context->resetCachedState();
+
+	if (s_hwnd)
+	{
+		if (s_5B1988)
+			ReleaseDC(s_hwnd, s_5B1988);
+
+		if (s_hwnd)
+			DestroyWindow(s_hwnd);
+	}
+
+	s_hwnd = 0;
+	s_5B1988 = 0;
+}
+
+void sub_535030(wchar_t* buf, wchar_t* format, ...) //copies to buf
+{
+	va_list l;
+	va_start(l, format);
+	vswprintf(buf, 256, format, l);
+}
+
+void sub_535FA0(int w, int h) //Adjusts the window display
+{
+	sub_535030(s_5B1990, L"%s (%dx%d)", string::towstring(s_config.name), w, h);
+
+	SetWindowTextW(s_hwnd, s_5B1990);
+}
+
+/*Context* sub_536700(const std::string& dllPath) //TODO gets DLLs
+{
+	if (dllPath != s_config.dllPath)
+		throwError(GraphicsException(Format("No renderer defined!")));
+
+	catch(Throwable)
+	{
+		throwError(GraphicsException(Format("{0} renderer not supported!", dllPath)));
+	}
+
+	return sub_5363E0(dllPath);
+}
+
+Context* sub_5363E0(const std::string& renderer) //TODO returns renderer context
+{
+	RECT r;
+	GetClientRect(s_hwnd, &r);
+
+	int w = r.right - r.left;
+	int h = r.bottom - r.top;
+
+	int errorMode = SetErrorMode(SEM_FAILCRITICALERRORS);
+
+	//if ()
+	{
+	}
+
+	std::string dllFile = sub_536310();
+
+	HMODULE dllModule = LoadLibraryW(string::toUTF16string(dllFile).c_str());
+
+	SetErrorMode(errorMode);
+
+	if (!dllModule)
+		throwError(GraphicsException(Format("Renderer for platform {0} ({1}) not found!", s_context->platformString(), renderer)));
+
+	typedef Context*(WINAPI* CreateContextFunction)(int w, int h, Context::OrientationType orientation, HWND hwnd);
+	CreateContextFunction createContextFunc = (CreateContextFunction)GetProcAddress(dllModule, "createContext");
+
+	if (!createContextFunc)
+		throwError(GraphicsException(Format("Renderer {0} was missing entrypoint \"createContext\"", renderer)));
+
+	Context* context = createContextFunc(w, h, s_config.orientation, s_hwnd, s_5B1988);
+
+	if (!context)
+	{
+		ReleaseDC(s_hwnd, s_5B1988);
+		s_5B1988 = GetDC(s_hwnd);
+		throwError(Exception());
+	}
+
+	return context;
+}*/
+
+std::string sub_536310() //Returns the gr*.dll name.
+{
+	return Format("gr", s_context->platformString(), ".dll").format();
+}
+
+//void sub_538110(App* a, )
+//{
+//}
+
+void sub_538D30(LPARAM lp, HWND hwnd, App* app) //Correct?
+{
+	if (!app)
+		return;
+
+	if (s_59AB9D)
+	{
+		TrackMouseEvent(&s_5B1934);
+		s_59AB9D = false;
+	}
+
+	int cx = 0;
+	int cy = 0;
+
+	if (s_captureMouse)
+	{
+		RECT rc;
+		GetClientRect(hwnd, &rc);
+		cx = rc.right / 2;
+		cy = rc.bottom / 2;
+	}
+
+	POINT p;
+	p.x = short(lp & 0xFFFF);
+	p.y = short((lp >> 16) & 0xFFFF);
+
+	if (s_context->platform() < Context::PLATFORM_GL2 && s_context->platform() > Context::PLATFORM_GLES1)
+		s_context->transformPointToScreen(cx, cy);
+
+	app->mouseMove(p.x - cx, p.y - cy);
+	//538260(
+}
+
+void sub_53A5B0(float dt)
+{
+	if (!App::initialized()) //4466C0
+		return;
+
+	App* app = App::get(); //446690
+	//sub_53A550(); //Init xinput controllers
+	if (s_captureMouse)
+	{
+		if (s_active && s_context->ready() && !app->quitRequested())
+		{
+			SetCapture(s_hwnd);
+
+			RECT rc;
+			GetClientRect(s_hwnd, &rc);
+			POINT c;
+			c.x = rc.right / 2;
+			c.y = rc.bottom / 2;
+			ClientToScreen(s_hwnd, &c);
+			SetCursorPos(c.x, c.y);
+		}
+
+		else
+			ReleaseCapture();
+	}
+
+	if (s_context->ready())
+	{
+		dt = max(0.0f, 0.1f);
+
+		s_context->setTime(s_context->time() + dt);
+		app->update(dt, s_context, App::UPDATE_ALL);
+		//?
+
+		if (app->quitRequested())
+		{
+			ReleaseCapture();
+			PostQuitMessage(app->getReturnCode());
+		}
+	}
+}
+
+/*void sub_53A550() //controller init
+{
+	for (int i = 0; i < 4; i++) //4 controllers
+	{
+		XINPUT_STATE state;
+		if (!XInputGetState(i, &state))
+			sub_53A150(&state, i);
+	}
+}
+
+void sub_53A150(XINPUT_STATE* xs, int index) //process controller state
+{
+	sub_53A0B0(index, App::KEY_GAMEPAD_L1, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_UP) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_R1, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_DOWN) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_DPAD_UP, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_LEFT) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_DPAD_DOWN, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_RIGHT) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_DPAD_LEFT, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_START) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_DPAD_RIGHT, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_BACK) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_START, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_THUMB) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_BACK, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_THUMB) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_THUMBL, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_SHOULDER) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_THUMBR, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_SHOULDER) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_A, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_A) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_B, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_B) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_X, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_X) != 0);
+	sub_53A0B0(index, App::KEY_GAMEPAD_Y, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_Y) != 0);
+
+	//xs->Gamepad.sThumbLX;
+}
+
+void sub_53A0B0(int index, App::KeyType controllerKey, bool pressed)
+{
+	//sub_5379B0(?, index);
+}
+
+void sub_5379B0()
+{
+	.clear();
+}*/
+
 /** Translates Win32 Virtual Key codes to KeyType. */
 static App::KeyType translateVKCode( int vk ) //53BA30
 {
@@ -318,7 +541,7 @@ static App::KeyType translateVKCode( int vk ) //53BA30
 }
 
 /** Sets key state and signals application by calling keyDown/keyUp if state changed */
-static void setKeyState( App* a, App::KeyType key, bool keydown ) //538CD0
+static void setKeyState( App* a, App::KeyType key, bool keydown ) //538CD0 | TODO
 {
 	if ( a != 0 )
 	{
@@ -347,7 +570,7 @@ static void setKeyState( App* a, App::KeyType key, bool keydown ) //538CD0
 	}
 }*/
 
-static LRESULT wndproc( HWND hwnd, UINT msg, WPARAM wp, LPARAM lp ) //538E50
+static LRESULT wndproc( HWND hwnd, UINT msg, WPARAM wp, LPARAM lp ) //538E50 | TODO
 {
 	App* a = 0;
 	if ( App::initialized() )
@@ -519,7 +742,7 @@ static LRESULT wndproc( HWND hwnd, UINT msg, WPARAM wp, LPARAM lp ) //538E50
 		{
 			if (conv > 1023)
 			{
-				LANG_LOG("Framework", LANG_LOG_PRIORITY_ERROR, "Invalid UTF-16 surrogate pair (%04X, %04X) received with WM_CHAR." ?, wp); //457
+				LANG_LOG_ERROR("Framework", "Invalid UTF-16 surrogate pair (%04X, %04X) received with WM_CHAR." ?, wp); //457
 				//TODO
 			}
 			else
@@ -532,7 +755,7 @@ static LRESULT wndproc( HWND hwnd, UINT msg, WPARAM wp, LPARAM lp ) //538E50
 
 			else
 			{
-				LANG_LOG("Framework", LANG_LOG_PRIORITY_ERROR, "Received low surrogate (%04X) without existing high surrogate."); //462
+				LANG_LOG_ERROR("Framework", "Received low surrogate (%04X) without existing high surrogate."); //462
 				return FALSE;
 			}
 		}
@@ -679,7 +902,7 @@ static LRESULT wndproc( HWND hwnd, UINT msg, WPARAM wp, LPARAM lp ) //538E50
 }
 
 static HWND createMainWindow(int iconresid, const wchar_t* classname, const wchar_t* name,
-	int w, int h, bool fullscreen, HINSTANCE instance ) //539E70 | Params were altered
+	int w, int h, bool fullscreen, HINSTANCE instance ) //539E70 | Params were altered | TODO
 {	
 	HICON icon = 0;
 	if ( iconresid > 0 )
@@ -773,7 +996,7 @@ static bool flushMessages() //Is this still a standalone function?
 }
 
 
-static int run( HINSTANCE instance ) //53A740
+static int run( HINSTANCE instance ) //53A740 | TODO
 {
 	TIMECAPS tc;
 	timeGetDevCaps(&tc, 8);
@@ -793,7 +1016,7 @@ static int run( HINSTANCE instance ) //53A740
 
 		wchar_t cwd[1024];
 		GetCurrentDirectoryW(sizeof(cwd), cwd);
-		LANG_LOG_DEBUG("Framework", LANG_LOG_PRIORITY_DEBUG, "Current working directory is %s\n", cwd); //Debug::printf( "Current working directory is %s\n", cwd ); //Restoration
+		LANG_LOG_DEBUG("Framework", "Current working directory is %s\n", cwd); //Debug::printf( "Current working directory is %s\n", cwd ); //Restoration
 
 		std::vector<std::string> args;
 
@@ -926,9 +1149,10 @@ static int run( HINSTANCE instance ) //53A740
 			s_registerTouchWindow(s_hwnd, TWF_FINETOUCH | TWF_WANTPALM);
 
 		app->activate(s_active);
-		//?
+		//538640(?, s_active)?
+
 		app->activateAudio(s_active);
-		//?
+		//538640(?, s_active)?
 
 		int oldtime = System::currentTimeMicros();
 
@@ -1139,243 +1363,19 @@ static int run( HINSTANCE instance ) //53A740
     return 0;
 }
 
-int WINAPI WinMain( HINSTANCE instance, HINSTANCE, LPSTR /*commandline*/, int /*commandshow*/ )
+int WINAPI WinMain( HINSTANCE instance, HINSTANCE, LPSTR /*commandline*/, int /*commandshow*/ ) //53BA00
 {
 	VisualStudioLogger();
 	int retval = run( instance );
 	return retval;
 }
 
-void sub_535030(wchar_t* buf, wchar_t* format, ...) //copies to buf
-{
-	va_list l;
-	va_start(l, format);
-	vswprintf(buf, 256, format, l);
-}
-
-static void deinit() //537780
-{
-	if (!s_5B1B92)
-		return;
-
-	ClipCursor(0);
-	s_5B1B92 = true;
-	//s_1?
-	//s_2?x
-	//s_3x = 0 //?
-
-	s_config = App::Configuration(); //446900 (create config)->5360B0(assign config)
-
-	if (App::initialized())
-		App::deleteApp();
-
-	if (s_context)
-		s_context->resetCachedState();
-
-	if (s_hwnd)
-	{
-		if (s_5B1988)
-			ReleaseDC(s_hwnd, s_5B1988);
-
-		if (s_hwnd)
-			DestroyWindow(s_hwnd);
-	}
-
-	s_hwnd = 0;
-	s_5B1988 = 0;
-}
-
-void sub_535FA0(int w, int h) //Adjusts the window display
-{
-	sub_535030(s_5B1990, L"%s (%dx%d)", string::towstring(s_config.name), w, h);
-
-	SetWindowTextW(s_hwnd, s_5B1990);
-}
-
-/*Context* sub_536700(const std::string& dllPath) //TODO gets DLLs
-{
-	if (dllPath != s_config.dllPath)
-		throwError(GraphicsException(Format("No renderer defined!")));
-
-	catch(Throwable)
-	{
-		throwError(GraphicsException(Format("{0} renderer not supported!", dllPath)));
-	}
-
-	return sub_5363E0(dllPath);
-}
-
-Context* sub_5363E0(const std::string& renderer) //TODO returns renderer context
-{
-	RECT r;
-	GetClientRect(s_hwnd, &r);
-
-	int w = r.right - r.left;
-	int h = r.bottom - r.top;
-
-	int errorMode = SetErrorMode(SEM_FAILCRITICALERRORS);
-
-	//if ()
-	{
-	}
-
-	std::string dllFile = sub_536310();
-
-	HMODULE dllModule = LoadLibraryW(string::toUTF16string(dllFile).c_str());
-
-	SetErrorMode(errorMode);
-
-	if (!dllModule)
-		throwError(GraphicsException(Format("Renderer for platform {0} ({1}) not found!", s_context->platformString(), renderer)));
-
-	typedef Context*(WINAPI* CreateContextFunction)(int w, int h, Context::OrientationType orientation, HWND hwnd);
-	CreateContextFunction createContextFunc = (CreateContextFunction)GetProcAddress(dllModule, "createContext");
-
-	if (!createContextFunc)
-		throwError(GraphicsException(Format("Renderer {0} was missing entrypoint \"createContext\"", renderer)));
-
-	Context* context = createContextFunc(w, h, s_config.orientation, s_hwnd, s_5B1988);
-
-	if (!context)
-	{
-		ReleaseDC(s_hwnd, s_5B1988);
-		s_5B1988 = GetDC(s_hwnd);
-		throwError(Exception());
-	}
-
-	return context;
-}*/
-
-std::string sub_536310() //Returns the gr*.dll name.
-{
-	return Format("gr", s_context->platformString(), ".dll").format();
-}
-
-//void sub_538110(App* a, )
-//{
-//}
-
-void sub_538D30(LPARAM lp, HWND hwnd, App* app) //Correct?
-{
-	if (!app)
-		return;
-
-	if (s_59AB9D)
-	{
-		TrackMouseEvent(&s_5B1934);
-		s_59AB9D = false;
-	}
-
-	int cx = 0;
-	int cy = 0;
-
-	if (s_captureMouse)
-	{
-		RECT rc;
-		GetClientRect(hwnd, &rc);
-		cx = rc.right / 2;
-		cy = rc.bottom / 2;
-	}
-
-	POINT p;
-	p.x = short(lp & 0xFFFF);
-	p.y = short((lp >> 16) & 0xFFFF);
-
-	if (s_context->platform() < Context::PLATFORM_GL2 && s_context->platform() > Context::PLATFORM_GLES1)
-		s_context->transformPointToScreen(cx, cy);
-
-	app->mouseMove(p.x - cx, p.y - cy);
-	//538260(
-}
-
-void sub_53A5B0(float dt)
-{
-	if (!App::initialized()) //4466C0
-		return;
-	
-	App* app = App::get(); //446690
-	//sub_53A550(); //Init xinput controllers
-	if (s_captureMouse)
-	{
-		if (s_active && s_context->ready() && !app->quitRequested())
-		{
-			SetCapture(s_hwnd);
-
-			RECT rc;
-			GetClientRect(s_hwnd, &rc);
-			POINT c;
-			c.x = rc.right / 2;
-			c.y = rc.bottom / 2;
-			ClientToScreen(s_hwnd, &c);
-			SetCursorPos(c.x, c.y);
-		}
-
-		else
-			ReleaseCapture();
-	}
-
-	if (s_context->ready())
-	{
-		dt = max(0.0f, 0.1f);
-
-		s_context->setTime(s_context->time() + dt);
-		app->update(dt, s_context, App::UPDATE_ALL);
-		//?
-
-		if (app->quitRequested())
-		{
-			ReleaseCapture();
-			PostQuitMessage(app->getReturnCode());
-		}
-	}
-}
-
-/*void sub_53A550() //controller init
-{
-	for (int i = 0; i < 4; i++) //4 controllers
-	{
-		XINPUT_STATE state;
-		if (!XInputGetState(i, &state))
-			sub_53A150(&state, i);
-	}
-}
-
-void sub_53A150(XINPUT_STATE* xs, int index) //process controller state
-{
-	sub_53A0B0(index, App::KEY_GAMEPAD_L1, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_UP) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_R1, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_DOWN) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_DPAD_UP, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_LEFT) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_DPAD_DOWN, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_RIGHT) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_DPAD_LEFT, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_START) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_DPAD_RIGHT, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_BACK) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_START, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_THUMB) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_BACK, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_THUMB) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_THUMBL, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_SHOULDER) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_THUMBR, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_SHOULDER) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_A, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_A) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_B, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_B) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_X, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_X) != 0);
-	sub_53A0B0(index, App::KEY_GAMEPAD_Y, (xs->Gamepad.wButtons & XINPUT_GAMEPAD_Y) != 0);
-
-	//xs->Gamepad.sThumbLX;
-}
-
-void sub_53A0B0(int index, App::KeyType controllerKey, bool pressed)
-{
-	//sub_5379B0(?, index);
-}
-
-void sub_5379B0()
-{
-	.clear();
-}*/
-
 std::string OSWin32::getDefaultDataPath() //536080
 {
 	return m_defaultDataPath;
 }
 
-void OSWin32::setCursor(const std::string& cursor) //536A40
+void OSWin32::setCursor(const std::string& cursor) //536A40 | TODO
 {
 	//LoadImageW(0, )
 	//HANDLE cursorImg = LoadImageW(cursor);
@@ -1461,40 +1461,39 @@ void toggleFullscreen(HWND hwnd, bool fullscreen) //534D40 | Unofficial name.
 	{
 		if (!fullscreen)
 		{
-			SetWindowLongW(hwnd, GWL_STYLE, w | WS_OVERLAPPEDWINDOW);
+			LONG windowStyle = w | WS_OVERLAPPEDWINDOW;
+			SetWindowLongW(hwnd, GWL_STYLE, windowStyle);
 			SetWindowPlacement(hwnd, &s_5B195C);
-			SetWindowLongW(hwnd, GWL_EXSTYLE, wExStyle | WS_OVERLAPPEDWINDOW);
+			SetWindowLongW(hwnd, GWL_STYLE, windowStyle);
+			SetWindowLongW(hwnd, GWL_EXSTYLE, wExStyle & WS_EX_APPWINDOW | WS_EX_TOPMOST);
 			SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, SWP_NOOWNERZORDER | SWP_FRAMECHANGED | SWP_NOZORDER | SWP_NOMOVE | SWP_NOSIZE);
 			s_fullscreen = false;
 			ClipCursor(0);
 		}
 	}
 
-	else if (fullscreen)
+	else if (fullscreen && (w & WS_OVERLAPPEDWINDOW) != 0)
 	{
-		if ((w & WS_OVERLAPPEDWINDOW) != 0)
+		MONITORINFO mi;
+		mi.cbSize = sizeof(MONITORINFO);
+
+		if (GetWindowPlacement(hwnd, &s_5B195C))
 		{
-			MONITORINFO mi;
-			mi.cbSize = sizeof(MONITORINFO);
+			HMONITOR hm = MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY);
+			int monX = mi.rcMonitor.left;
+			int monY = mi.rcMonitor.top;
+			int monCX = mi.rcMonitor.right - monX;
+			int monCY = mi.rcMonitor.bottom - monY;
 
-			if (GetWindowPlacement(hwnd, &s_5B195C))
+			if (GetMonitorInfoW(hm, &mi))
 			{
-				HMONITOR hm = MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY);
-				int monX = mi.rcMonitor.left;
-				int monY = mi.rcMonitor.top;
-				int monCX = mi.rcMonitor.right - monX;
-				int monCY = mi.rcMonitor.bottom - monY;
+				SetWindowLongW(hwnd, GWL_STYLE, w & ~WS_OVERLAPPEDWINDOW);
+				SetWindowLongW(hwnd, GWL_EXSTYLE, wExStyle & (WS_EX_APPWINDOW | WS_EX_TOPMOST));
+				SetWindowPos(hwnd, HWND_TOP, monX, monY, monCX, monCY, SWP_NOCOPYBITS | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_NOZORDER);
 
-				if (GetMonitorInfoW(hm, &mi))
-				{
-					SetWindowLongW(hwnd, GWL_STYLE, w & 0xFF30FFFF);
-					SetWindowLongW(hwnd, GWL_EXSTYLE, wExStyle & 0xFF30FFFF);
-					SetWindowPos(hwnd, HWND_TOP, monX, monY, monCX, monCY, SWP_NOCOPYBITS | SWP_NOOWNERZORDER| SWP_NOACTIVATE | SWP_NOZORDER);
-
-					s_5B1948 = mi.rcMonitor;
-					s_fullscreen = true;
-					ClipCursor(&s_5B1948);
-				}
+				s_5B1948 = mi.rcMonitor;
+				s_fullscreen = true;
+				ClipCursor(&s_5B1948);
 			}
 		}
 	}

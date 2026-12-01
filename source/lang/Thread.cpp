@@ -40,7 +40,7 @@ Thread& Thread::operator=(Thread&& other)
 {
     if (!joinable())
     {
-        LANG_LOG("", LANG_LOG_PRIORITY_ERROR, "Assigning to joinable lang::Thread, terminating .."); //59 (RCSSDK)
+        LANG_LOG_ERROR("", "Assigning to joinable lang::Thread, terminating .."); //59 (RCSSDK)
         std::terminate();
     }
 
@@ -154,24 +154,26 @@ unsigned int Thread::hardwareConcurrency()
 void executeThread(void* data) //228 | TODO
 {
     /*Functor* func; //230
-    
+
     try
     {
     AutoreleasePool pool; //234
     //m_func(func); //235
-    
+
     catch(const ThreadInterruptedException&) //237
     {
-        
+
     }
-    
+
     catch (const std::exception& e)  //240
     {
-        LANG_LOG("", "Unhandled exception, terminating. Exception message: %s", e.what()) //242
+        LANG_LOG_ERROR("", "Unhandled exception, terminating. Exception message: %s", e.what()) //242
     }
 
     //catch()
-    //LANG_LOG(Unhandled exception, terminating) //248*/
+    {
+    //LANG_LOG_ERROR("", "Unhandled exception, terminating") //248*/
+    //}
 }
 
 void* threadFunc(void* data) //4F45B0 | 271

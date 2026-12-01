@@ -33,7 +33,7 @@ public:
 			if (lua_pcall(L, 3, 0, 0))
 			{
 				const char* error = lua_tostring(L, -1); //35
-				LANG_LOG("WebView Lua", LANG_LOG_PRIORITY_ERROR, "Error: %s", error); //36 on ABS410, 38 on ABS 311 OSX, Space 1.4.0 and ABC 300+301 OSX
+				LANG_LOG_ERROR("WebView Lua", "Error: %s", error); //36 on ABS410, 38 on ABS 311 OSX, Space 1.4.0 and ABC 300+301 OSX
 			}
 		}
 	}
@@ -57,7 +57,7 @@ public:
 		{
 			const char* error = lua_tolstring(L, -1, 0); //59
 			lua_settop(L, -2); //60
-			LANG_LOG("WebView Lua", LANG_LOG_PRIORITY_ERROR, "Error: %s", error); //61, 70 on ABC 300+301 OSX
+			LANG_LOG_ERROR("WebView Lua", "Error: %s", error); //61, 70 on ABC 300+301 OSX
 			return LOAD_PAGE_INTO_WEBVIEW;
 		}
 
@@ -66,7 +66,7 @@ public:
 
 		if (returnCode >= LOAD_PAGE_INTO_EXTERNAL_BROWSER)
 		{
-			LANG_LOG("WebView Lua", LANG_LOG_PRIORITY_ERROR, "Unknown return code from onLinkClicked()"); //80, legacy name?, 89 on ABC 300+301 OSX
+			LANG_LOG_ERROR("WebView Lua", "Unknown return code from onLinkClicked()"); //80, legacy name?, 89 on ABC 300+301 OSX
 			return LOAD_PAGE_INTO_WEBVIEW;
 		}
 		return (LinkClickedResult)returnCode;
@@ -116,7 +116,7 @@ public:
 			{
 				const char* error = lua_tostring(L, -1); //145
 				lua_settop(L, -2); //146
-				LANG_LOG("WebView Lua", LANG_LOG_PRIORITY_ERROR, "Error: %s", error); //147 (156 on ABS 3.1.0 [AND] + ABSpace 1.4.0 [And] + ABS 311 OSX+ABR 1.5.0 [And], 149 in Croods + ABF 1.0.0-1.6.1 AND, 156 in ABC 300+301 OSX)
+				LANG_LOG_ERROR("WebView Lua", "Error: %s", error); //147 (156 on ABS 3.1.0 [AND] + ABSpace 1.4.0 [And] + ABS 311 OSX+ABR 1.5.0 [And], 149 in Croods + ABF 1.0.0-1.6.1 AND, 156 in ABC 300+301 OSX)
 			}
 		}
 	}

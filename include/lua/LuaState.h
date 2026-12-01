@@ -282,7 +282,7 @@ public:
 	/** Pushes value onto the Lua stack. */
 	void pushValue( bool v )					{pushBoolean(v);} //277
 
-	template <class T> void pushValue(T v) { pushValue(v); } //282
+	template <class T> void pushValue(T v); //282, int, float
 	
 	/** Pushes value onto the Lua stack. */
 	void pushValue( const std::string& v )		{pushString(v);} //285

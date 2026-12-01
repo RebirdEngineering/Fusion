@@ -69,19 +69,19 @@ public:
 		{
 			if (fflush(m_fh) == -1) //143
 			{
-				LANG_LOG("AppDataOutputStream", LANG_LOG_PRIORITY_ERROR, "Failed flushing, not saving %s: %s", m_filename.c_str(), strerror(errno)); //145
+				LANG_LOG_ERROR("AppDataOutputStream", "Failed flushing, not saving %s: %s", m_filename.c_str(), strerror(errno)); //145
 				m_failure = true;
 			}
 
 			if (fsyncHelper(m_fh) <= -1) //149
 			{
-				LANG_LOG("AppDataOutputStream", LANG_LOG_PRIORITY_ERROR, "Failed syncing, not saving %s: %s", m_filename.c_str(), strerror(errno)); //151
+				LANG_LOG_ERROR("AppDataOutputStream", "Failed syncing, not saving %s: %s", m_filename.c_str(), strerror(errno)); //151
 				m_failure = true;
 			}
 
 			if (fclose(m_fh) == EOF) //155
 			{
-				LANG_LOG("AppDataOutputStream", LANG_LOG_PRIORITY_ERROR, "Cannot close file, not saving %s: %s", m_filename.c_str(), strerror(errno)); //157
+				LANG_LOG_ERROR("AppDataOutputStream", "Cannot close file, not saving %s: %s", m_filename.c_str(), strerror(errno)); //157
 				m_failure = true;
 			}
 		}

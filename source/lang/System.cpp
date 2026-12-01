@@ -42,7 +42,7 @@ int64_t System::currentTimeMillis()
 		}
 	}
 
-	LANG_LOG("System", LANG_LOG_PRIORITY_ERROR, "currentTimeMillis() failed, returning 0 as current time."); //54
+	LANG_LOG_ERROR("System", "currentTimeMillis() failed, returning 0 as current time."); //54
 	return 0;
 
 #elif defined(PLATFORM_WINCE)
@@ -96,7 +96,7 @@ int64_t System::currentTimeMicros()
 		}
 	}
 
-	LANG_LOG("System", LANG_LOG_PRIORITY_ERROR, "currentTimeMicros() failed, returning 0 as current time."); //109
+	LANG_LOG_ERROR("System", "currentTimeMicros() failed, returning 0 as current time."); //109
 	return 0;
 
 #elif defined(PLATFORM_IOS) //Or apple

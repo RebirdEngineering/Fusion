@@ -77,7 +77,7 @@ public:
 
 	virtual void announceVideoPreparing(const std::string& playedVideo) //82 | TODO
 	{
-		//LANG_LOG("VideoPlayer", LANG_LOG_PRIORITY_DEBUG, "VideoPlayerImplBase::announceVideoPreparing() playedVideo: %s", playedVideo.c_str()); //84 (RCSSDK debug)
+		//LANG_LOG_DEBUG("VideoPlayer", "VideoPlayerImplBase::announceVideoPreparing() playedVideo: %s", playedVideo.c_str()); //84 (RCSSDK debug)
 		//std::set<VideoPlayerListener*>::iterator observerIt; //86
 		//for (observerIt = m_listeners.begin(); observerIt != m_listeners.end(); observerIt++) //87
 			//m_listeners[observerIt]
@@ -86,7 +86,7 @@ public:
 
 	virtual void announceVideoStarted() //93 | TODO
 	{
-		//LANG_LOG("VideoPlayer", LANG_LOG_PRIORITY_DEBUG, "VideoPlayerImplBase::announceVideoStarted())"); //95 (RCSSDK debug)
+		//LANG_LOG_DEBUG("VideoPlayer", "VideoPlayerImplBase::announceVideoStarted())"); //95 (RCSSDK debug)
 		//while (m_listeners.begin() != m_listeners.end()) //98
 		//{
 			//m_listeners
@@ -232,7 +232,7 @@ public:
 
 	virtual bool playTheNextPlayListItemIfAvailable() //259-272 | Correct?
 	{
-		LANG_LOG_DEBUG("VideoPlayer", LANG_LOG_PRIORITY_DEBUG, "VideoPlayerImplBase::playTheNextPlayListItemIfAvailable() playlist size:%llu", m_playList.size()); //263 (RCSSDK debug)
+		LANG_LOG_DEBUG("VideoPlayer", "VideoPlayerImplBase::playTheNextPlayListItemIfAvailable() playlist size:%llu", m_playList.size()); //263 (RCSSDK debug)
 		
 		if (m_looping && m_playlistIndex >= m_playList.size()) //263 | not isPlayListEnded macro according to lines
 			m_playlistIndex = 0;

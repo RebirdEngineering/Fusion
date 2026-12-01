@@ -420,7 +420,7 @@ int LuaResources::getCompoSpriteBounds(LuaState* lua) //460-486
 
     if (!sprite)
 	{
-        LANG_LOG("", LANG_LOG_PRIORITY_ERROR, "Could not find composprite (for get): %s", compoId); //468
+        LANG_LOG_ERROR("", "Could not find composprite (for get): %s", compoId); //468
         return 0;
 	}
 
@@ -447,7 +447,7 @@ int LuaResources::getCompoSpriteEntry(LuaState* lua) //488-530 | Classic 4.0.0 i
 
     if (!sprite)
     {
-        LANG_LOG("", LANG_LOG_PRIORITY_ERROR, "Could not find composprite (for get): %s", compoId); //496
+        LANG_LOG_ERROR("", "Could not find composprite (for get): %s", compoId); //496
         return 0;
     }
 
@@ -481,7 +481,7 @@ int LuaResources::setCompoSpriteEntry(LuaState* lua) //532-594 Classic 4.0.0 iOS
 
     if (!sprite)
     {
-        LANG_LOG("", LANG_LOG_PRIORITY_ERROR, "Could not find composprite (for set): %s", compoId); //538
+        LANG_LOG_ERROR("", "Could not find composprite (for set): %s", compoId); //538
         return 0;
     }
 

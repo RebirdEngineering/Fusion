@@ -49,11 +49,11 @@ GL_Context::GL_Context(int w, int h, OrientationType orientation, void (*present
     //setOrthographicProjection();
     //setViewTransform();
 
-    LANG_LOG_DEBUG("GL", LANG_LOG_PRIORITY_INFO, "Vendor: %s", getGraphicsDriverVendor()); //In MacOS 3.0.0 this moved to log::log | 228 (OSX ABC 3.0.1, OSX ABS 3.1.1)
-    LANG_LOG_DEBUG("GL", LANG_LOG_PRIORITY_INFO, "Renderer: %s", getGraphicsDriverRenderer()); //229 (OSX ABC 3.0.1, OSX ABS 3.1.1)
-    LANG_LOG_DEBUG("GL", LANG_LOG_PRIORITY_INFO, "Version: %s", getGraphicsDriverVersion()); //230 (OSX ABC 3.0.1, OSX ABS 3.1.1)
-
 #ifdef PLATFORM_WIN32 || defined(PLATFORM_OSX)
+    LANG_LOG_INFO("GL", "Vendor: %s", getGraphicsDriverVendor()); //In MacOS 3.0.0 this moved to log::log | 228 (OSX ABC 3.0.1, OSX ABS 3.1.1)
+    LANG_LOG_INFO("GL", "Renderer: %s", getGraphicsDriverRenderer()); //229 (OSX ABC 3.0.1, OSX ABS 3.1.1)
+    LANG_LOG_INFO("GL", "Version: %s", getGraphicsDriverVersion()); //230 (OSX ABC 3.0.1, OSX ABS 3.1.1)
+
     GLenum error = glewInit();
     if (!error)
         throwError(GraphicsException(Format("glewInit failed! Reason: {0}", *glewGetErrorString(error))));
@@ -85,11 +85,6 @@ GL_Context::GL_Context(int w, int h, OrientationType orientation, void (*present
     //assert(glGetError() == GL_NO_ERROR); //Line 174 in GL_Context (MacOS 1.0.0)
     
     //Win, OSX only.
-
-
-    //throwError( GraphicsException( Format("eglGetDisplay() failed")));
-    //throwError( GraphicsException( Format("eglInitialize() failed, eglGetError: {0,x}", eglGetError())));
-    //eglBindAPI(EGL_OPENGL_ES_API);
 }
 
 GL_Context::~GL_Context() //336
@@ -106,10 +101,30 @@ GL_Context::~GL_Context() //336
 
 void GL_Context::createBackBuffer() //Bada, BB10, Maemo
 {
+
 }
 
 void GL_Context::releaseBackBuffer()
 {
+
+}
+
+std::string GL_Context::getGraphicsDriverVendor()
+{
+    const GLubyte* vendor = glGetString(GL_VENDOR); //368
+    return (std::string&)vendor;
+}
+
+std::string GL_Context::getGraphicsDriverVersion()
+{
+    const GLubyte* vendor = glGetString(GL_VERSION); //374 | Why vendor, something tells us you copied code
+    return (std::string&)vendor;
+}
+
+std::string GL_Context::getGraphicsDriverRenderer()
+{
+    const GLubyte* vendor = glGetString(GL_RENDERER); //380 | Again wow
+    return (std::string&)vendor;
 }
 
 static SurfaceFormat convertToCompatibleSurfaceFormat(const SurfaceFormat& fmt) //515
@@ -151,7 +166,7 @@ Texture* GL_Context::createTexture(const std::string& filename) //565
     tex->setName(filename);
     img::SurfaceFormat texfmt = tex->format(); //577
 
-    LANG_LOG_DEBUG("GL", LANG_LOG_PRIORITY_INFO, "Loading texture %s: %dx%d %s (as %s) mips: %d'", filename, w, h, fmt.toString(), texfmt.toString(), rd->mipLevels() - 1); //521 (OSX ABC 3.0.1, OSX ABS 3.1.1)
+    LANG_LOG_INFO("GL", "Loading texture %s: %dx%d %s (as %s) mips: %d'", filename, w, h, fmt.toString(), texfmt.toString(), rd->mipLevels() - 1); //521 (OSX ABC 3.0.1, OSX ABS 3.1.1)
 
     for (int mipLevel = 0; mipLevel < rd->mipLevels(); mipLevel++) //581
     {
@@ -199,7 +214,7 @@ Image* GL_Context::createImage(InputStream& in, const std::string& filename) //6
     Image* img = createImage(w, h, rd->mipLevels() - 1, fmt, USAGE_STATIC); //627
     img->getTexture()->setName(filename);
     img::SurfaceFormat imgfmt = img->format(); //629
-    LANG_LOG_DEBUG("GL", LANG_LOG_PRIORITY_INFO, "Loading image %s: %dx%d %s (as %dx%d %s) mips: %d", filename, w, h, fmt.toString(), imgfmt.toString(), rd->mipLevels() - 1 ); //573 (ABC OSX, ABS 3.1.1 OSX)
+    LANG_LOG_INFO("GL", "Loading image %s: %dx%d %s (as %dx%d %s) mips: %d", filename, w, h, fmt.toString(), imgfmt.toString(), rd->mipLevels() - 1 ); //573 (ABC OSX, ABS 3.1.1 OSX)
 
     for (int mipLevel = 0; mipLevel < rd->mipLevels(); mipLevel++) //633
     {
@@ -258,11 +273,11 @@ Primitive* GL_Context::getDynamicPrimitive(Primitive::PrimType prim, const Verte
     return m_dynamicPrimitives.back(); //691
 }
 
-void GL_Context::end2D()
+void GL_Context::begin2D()
 {
 }
 
-void GL_Context::begin2D()
+void GL_Context::end2D()
 {
 }
 
@@ -284,7 +299,7 @@ bool cullScreen(const float3* vertpos, int size = 0) //697
     return minx >= 1.0 && miny >= 1.0 && maxx < 1.0 && maxy < 1.0;
 }
 
-void GL_Context::drawLine2D(unsigned int color, int x0, int y0, int x1, int y1, int lineWidth) //724
+void GL_Context::drawLine2D(unsigned int color, int x0, int y0, int x1, int y1, int lineWidth) //724 | TODO
 {
     /*float2 delta; //726
 
@@ -449,24 +464,6 @@ void GL_Context::texturizeRect2D(Image* image, const float4& scalebias, int x, i
 void GL_Context::texturizeCircle2D(Image* image, const float4& scalebias, int x, int y, int radius) //956
 {
     //Some assert?
-}
-
-std::string GL_Context::getGraphicsDriverVendor()
-{
-    const GLubyte* vendor = glGetString(GL_VENDOR); //368
-    return (std::string&)vendor;
-}
-
-std::string GL_Context::getGraphicsDriverVersion()
-{
-    const GLubyte* vendor = glGetString(GL_VERSION); //374 | Why vendor, something tells us you copied code
-    return (std::string&)vendor;
-}
-
-std::string GL_Context::getGraphicsDriverRenderer()
-{
-    const GLubyte* vendor = glGetString(GL_RENDERER); //380 | Again wow
-    return (std::string&)vendor;
 }
 
 RenderState2D& GL_Context::getRenderState2D()
