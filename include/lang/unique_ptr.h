@@ -18,7 +18,6 @@ namespace lang
 			void operator()(T* p) const //15
 			{
 				delete p;
-				::operator delete(p);
 			}
 		};
 	}
@@ -26,29 +25,29 @@ namespace lang
 	template <class T, class Deleter> class unique_base //31 | Likely custom.
 	{
 	public:
-		unique_base(T* pointer) : //38
-			m_pointer(pointer) //40
-		{}
+		unique_base() : m_pointer(0) //34
+		{
+		}
 
-		unique_base(T&& pointer);// : //42 | Unknown param. Correct param?
-			//m_pointer(pointer)
-		//{}
+		explicit unique_base(T* pointer) : m_pointer(pointer) //38
+		{
+		} //40
+
+		unique_base(unique_base&& other) : m_pointer(other.release()) //42 | Unknown param, correct?
+		{
+		}
 
 		~unique_base() //46
 		{
-			Deleter(m_pointer); //48
+			Deleter{}(m_pointer); //48
 		}
 
-		void swap(T& other) //51 | Unknown parameters. Guess? Not seen on iOS and RCSSDK.
-		{
-			*T = other;
-			std::swap(m_pointer, other.m_pointer);
-		}
+		void swap(T& other); //51 | Unknown parameters. Guess? Not seen on iOS and RCSSDK.
 
-		T& operator=(const T&& other) //58 | Unknown parameter.
+		T& operator=(const unique_base&& other) //58 | Unknown parameter.
 		{
 			if (*this != other)
-				Deleter(other);
+				*this = other.release();
 
 			return *this;
 		}
@@ -58,19 +57,23 @@ namespace lang
 			return m_pointer;
 		}
 
-		typedef T** safe_bool_t; //74
+		typedef T* (*safe_bool_t)(const unique_base*); //74 | Correct?
 
-		operator T*() const; //77
+		safe_bool_t operator*() const //77
+		{
+			return get();
+		}
 
 		T* release() //82
 		{
-			*this = 0;
-			return *this;
+			T* p = m_pointer;
+			m_pointer = 0;
+			return p;
 		}
 
 		void reset(T* pointer) //89
 		{
-			Deleter(m_pointer);
+			Deleter{}(m_pointer);
 			*this->m_pointer = pointer; //91
 		}
 
@@ -83,31 +86,30 @@ namespace lang
 
 	template <class T, class Deleter = detail::default_delete<T>> class unique_ptr : unique_base<T, Deleter> //110
 	{
-		using base = unique_base<T, Deleter>; //?
-
 	public:
-		unique_ptr() : base(0) //115
+		unique_ptr() : unique_base(0) //115
 		{
 		}
 
-		explicit unique_ptr(T* pointer) //119
+		explicit unique_ptr(T* pointer) : unique_base(pointer) //119
 		{
-			unique_base(pointer); //121
+		} //121
+
+		unique_ptr(unique_ptr&& other) : m_pointer(other.release()) //123 | Unknown param.
+		{
 		}
 
-		unique_ptr(T&&); //123 (?)
-
-		T& operator=(const T&&) //127 | Unknown param.
+		T& operator=(const unique_ptr&& other) //127 | Unknown param.
 		{
-			if (this != p)
-				return *this;
+			*this = other;
+			return *this;
 		}
 
-		//unique_base::type operator*() const //133
-		//{
-		//	assert(this->m_pointer); //135 (RCSSDK)
-		//	return *this;
-		//}
+		safe_bool_t operator*() const //133 | Correct? return labelled as type?
+		{
+			assert(this->m_pointer); //135 (RCSSDK)
+			return *this;
+		}
 
 		T* operator->() const //139
 		{
