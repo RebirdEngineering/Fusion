@@ -7,65 +7,115 @@
 //https://en.cppreference.com/cpp/header/memory
 //https://en.cppreference.com/cpp/memory/default_delete
 //https://en.cppreference.com/cpp/memory/unique_ptr
+//https://en.cppreference.com/cpp/algorithm/unique
 //<memory>
 
-//PLACEHOLDER
 namespace lang 
 {
 	namespace detail
 	{
-		template <class T> class default_delete //14
-		{
-			void operator()(T*) const; //15
+		template <class T> struct default_delete { //14
+			void operator()(T* p) const //15
+			{
+				delete p;
+				::operator delete(p);
+			}
 		};
 	}
 
 	template <class T, class Deleter> class unique_base //31 | Likely custom.
 	{
-	protected:
-		T* m_pointer; //34
-
 	public:
-		unique_base(T*); //38
+		unique_base(T* pointer) : //38
+			m_pointer(pointer) //40
+		{}
 
-		unique_base(); //42
+		unique_base(T&& pointer);// : //42 | Unknown param. Correct param?
+			//m_pointer(pointer)
+		//{}
 
-		~unique_base(); //46
+		~unique_base() //46
+		{
+			Deleter(m_pointer); //48
+		}
 
-		void swap(T*, T&); //51
+		void swap(T& other) //51 | Unknown parameters. Guess? Not seen on iOS and RCSSDK.
+		{
+			*T = other;
+			std::swap(m_pointer, other.m_pointer);
+		}
 
-		T& operator=(const T&&); //58
+		T& operator=(const T&& other) //58 | Unknown parameter.
+		{
+			if (*this != other)
+				Deleter(other);
 
-		T* get() const; //68
+			return *this;
+		}
+
+		T* get() const //68
+		{
+			return m_pointer;
+		}
 
 		typedef T** safe_bool_t; //74
 
 		operator T*() const; //77
 
-		T* release(); //82
+		T* release() //82
+		{
+			*this = 0;
+			return *this;
+		}
 
-		void reset(T*); //89
+		void reset(T* pointer) //89
+		{
+			Deleter(m_pointer);
+			*this->m_pointer = pointer; //91
+		}
 
 	protected:
 		unique_base(const T&); //96
 		T& operator=(const T&); //97
+
+		T* m_pointer; //99 | Is this supposed to be a typedef?
 	};
 
-	template <class T, class Deleter = detail::default_delete<T>> class unique_ptr //110
+	template <class T, class Deleter = detail::default_delete<T>> class unique_ptr : unique_base<T, Deleter> //110
 	{
+		using base = unique_base<T, Deleter>; //?
+
 	public:
-		unique_ptr(); //115
+		unique_ptr() : base(0) //115
+		{
+		}
 
-		explicit unique_ptr(T*); //119
+		explicit unique_ptr(T* pointer) //119
+		{
+			unique_base(pointer); //121
+		}
 
-		unique_ptr(T); //123 (?)
+		unique_ptr(T&&); //123 (?)
 
-		T& operator=(const T&&); //127
+		T& operator=(const T&&) //127 | Unknown param.
+		{
+			if (this != p)
+				return *this;
+		}
 
-		type operator*() const; //133
+		//unique_base::type operator*() const //133
+		//{
+		//	assert(this->m_pointer); //135 (RCSSDK)
+		//	return *this;
+		//}
 
-		T* operator->() const; //139
+		T* operator->() const //139
+		{
+			assert(this->m_pointer); //141 (RCSSDK)
+			return *this;
+		}
 
+	private:
 		unique_ptr(const T&); //146
 		T& operator=(const T&); //147
 	};
