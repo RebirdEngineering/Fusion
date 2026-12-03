@@ -13,7 +13,7 @@ namespace game
         m_encryptionKey = encryptionKey; //15
     }
 
-    void SheetLoader::setCompressionEnabled(bool compressionEnabled) //18
+    void SheetLoader::setCompressionEnabled(bool compressionEnabled) //18 | 44DAE0
     {
         m_compressionEnabled = compressionEnabled;
     }
