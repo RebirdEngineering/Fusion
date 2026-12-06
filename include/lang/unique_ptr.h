@@ -15,7 +15,7 @@ namespace lang
 	namespace detail
 	{
 		template <class T> struct default_delete { //14
-			void operator()(T* p) const //15
+			operator()(T* p) const //15
 			{
 				delete p;
 			}
@@ -33,7 +33,7 @@ namespace lang
 		{
 		} //40
 
-		unique_base(unique_base&& other) : m_pointer(other.release()) //42 | Unknown param, correct?
+		unique_base(unique_base&& other) : m_pointer(other.release()) //42 | Correct?
 		{
 		}
 
@@ -42,9 +42,9 @@ namespace lang
 			Deleter{}(m_pointer); //48
 		}
 
-		void swap(T& other); //51 | Unknown parameters. Guess? Not seen on iOS and RCSSDK.
+		void swap(unique_base& other); //51 | Unknown parameters. Guess? Not seen on iOS and RCSSDK.
 
-		T& operator=(const unique_base&& other) //58 | Unknown parameter.
+		unique_base& operator=(const unique_base&& other) //58 | Unknown parameter.
 		{
 			if (*this != other)
 				*this = other.release();
@@ -78,8 +78,8 @@ namespace lang
 		}
 
 	protected:
-		unique_base(const T&); //96
-		T& operator=(const T&); //97
+		unique_base(const unique_base&); //96
+		unique_base& operator=(const unique_base&); //97
 
 		T* m_pointer; //99 | Is this supposed to be a typedef?
 	};
@@ -99,7 +99,7 @@ namespace lang
 		{
 		}
 
-		T& operator=(const unique_ptr&& other) //127 | Unknown param.
+		unique_ptr& operator=(const unique_ptr&& other) //127 | Unknown param.
 		{
 			*this = other;
 			return *this;
@@ -118,8 +118,8 @@ namespace lang
 		}
 
 	private:
-		unique_ptr(const T&); //146
-		T& operator=(const T&); //147
+		unique_ptr(const unique_ptr&); //146
+		unique_ptr& operator=(const unique_ptr&); //147
 	};
 }
 
