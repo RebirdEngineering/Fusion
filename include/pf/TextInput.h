@@ -1,14 +1,14 @@
 #ifndef _PF_TEXTINPUT_H
 #define _PF_TEXTINPUT_H
 
-#include <lang/Object.h> //For now
+#include <lang/Object.h>
 
 namespace pf
 {
 	class TextInputObserver //11
 	{
 	public:
-		virtual bool acceptInput(const std::string&, unsigned short) = 0; //18
+		virtual bool acceptInput(const std::string&, unsigned short) = 0; //18 | Unknown parameters.
 
 		virtual void inputChanged(const std::string& newString) = 0; //24 | Recover from AB common/DebugConsole.h and AB common/TextInput.h
 	};

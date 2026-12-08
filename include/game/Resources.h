@@ -122,7 +122,7 @@ public:
 
 	void drawNumber(float value, int digitCount, float x, float y, Anchor anchor) const; //279 | Not on iOS at all.
 
-	int playAudio(const std::string& id, float height, bool looping, int track) const; //284
+	int playAudio(const std::string& id, float volume, bool looping = false, int track = 0) const; //284
 
 	void stopAudio(const std::string& id); //289
 
