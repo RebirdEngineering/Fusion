@@ -9,55 +9,51 @@ BEGIN_NAMESPACE(lang)
 
 
 /**
- * Smart pointer to an object of class T.
+ * Smart pointer to an object of class T. //[NOTE] Ok so T is sometimes called U in DWARF? How does that work?
  * T must implement addReference() and release().
  * @see Object
  * 
  * @ingroup lang
  */
-template <class T> class Ptr
+template <class T> class Ptr //16
 {
 public:
 	/** Null pointer. */
-	Ptr()													{ m_ptr = 0;}
+	Ptr()													{ m_ptr = 0;} //22
 
 	/** Increments object reference count and stores the pointer to an object. */
-	Ptr( T* other )											{if ( other ) other->addReference(); m_ptr = other;}
+	Ptr( T* other )											{if ( other ) other->addReference(); } //27
 
 	/** Increments object reference count and stores the pointer to an object. */
-	Ptr( const Ptr<T>& other )								{T* o = other.ptr(); if ( o ) o->addReference(); m_ptr = o;}
+	Ptr( const Ptr<T>& other )								{T* o = other.ptr(); if ( o ) o->addReference(); } //32
 
 	/** Releases reference to the object. */
-	~Ptr()													{if (m_ptr) m_ptr->release();}
+	~Ptr()													{if (m_ptr) m_ptr->release();} //44
 
+	/** Returns pointer to the object. */
+	T*		ptr() const										{return m_ptr;} //49
+
+	/** Returns pointer to the object. */
+	operator T*() const										{return m_ptr;} //54
+	
 	/** Return reference to the object. */
-	T&		operator*() const								{if (!this) assert(m_ptr); return *m_ptr;} //Assert on line 161
+	T&		operator*() const								{assert(m_ptr); return *m_ptr;} //59 | Assert on line 161 (RCSSDK)
 
 	/** Access member of the object. */
-	T*		operator->() const								{if (!this) assert(m_ptr); return m_ptr;} //Assert on line 168
+	T*		operator->() const								{assert(m_ptr); return m_ptr;} //64 | Assert on line 168 (RCSSDK)
 
-	/** Returns pointer to the object. */
-	operator T*() const										{return m_ptr;}
-
-	/** Returns pointer to the object. */
-	T*		ptr() const										{return m_ptr;}
+	/** Increments object reference count and stores the pointer to an object. */
+	Ptr<T>& operator=( T* other )							{Ptr<T> o(other); o.swap(*this); return *this;} //69
 
 	/** 
-	 * Releases old reference if any, increments other object reference 
-	 * count and stores the new reference. 
+	 * Releases old reference if any, increments other object reference count and stores the new reference. 
 	 */
-	Ptr<T>& operator=( const Ptr<T>& other )				{T* o = other.ptr(); if ( o ) o->addReference(); if (m_ptr) m_ptr->release(); m_ptr = o; return *this;}
+	Ptr<T>& operator=( const Ptr<T>& other )				{T* o = other.ptr(); o->swap(this) return *this;} //74
 
-	/**
-	 * 
-	 * 
-	 */
-	//Ptr<T>& operator=( T* other )							{T* o = other.ptr(); if ( o ) o->addReference(); if (m_ptr) m_ptr->release(); m_ptr = o; return *this;}
-
-	void swap( T& other)									{T* temp = other; *this = other; other = temp;}; //?
+	void swap(Ptr<T>& other)									{T* temp = m_ptr; m_ptr = other.m_ptr; other.m_ptr = temp;}; //87
 
 private:
-	T* m_ptr;
+	T* m_ptr; //93 | Supposed to be U?
 };
 
 
