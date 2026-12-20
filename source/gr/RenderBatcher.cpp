@@ -146,7 +146,7 @@ void RenderBatcher::flush()
 		float4x4 worldtm = m_state.getWorldTransform(); //164
 		float4x4 viewtm = m_context->viewTransform(); //165
 		float4x4 projtm = m_context->projectionTransform(); //166
-		float4x4 totaltm = (projtm * viewtm) * viewtm; //167 (Correct?)
+		float4x4 totaltm = (projtm * viewtm) * worldtm; //167 (Correct?)
 
 		m_shader->setMatrix(Shader::PARAM_WORLDTM, worldtm); //169
 		m_shader->setMatrix(Shader::PARAM_VIEWTM, viewtm); //170

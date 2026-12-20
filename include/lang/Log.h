@@ -36,7 +36,7 @@ const char* priorityToString(int prio); //Unofficial?
 }
 }
 
-#define LANG_LOG_AUDIT(tag, message, ...) lang::log::log(tag, __FILE__, __func__, __LINE__, LANG_LOG_PRIORITY_AUDIT, message, ##__VA_ARGS__) //Assuming unstripped in retail.
+#define LANG_LOG_AUDIT(tag, message, ...) lang::log::log(tag, __FILE__, __func__, __LINE__, LANG_LOG_PRIORITY_AUDIT, message, ##__VA_ARGS__) //Assuming unstripped in retail, but we never seen it anywhere.
 #define LANG_LOG_ERROR(tag, message, ...) lang::log::log(tag, __FILE__, __func__, __LINE__, LANG_LOG_PRIORITY_ERROR, message, ##__VA_ARGS__)
 #define LANG_LOG_WARNING(tag, message, ...) lang::log::log(tag, __FILE__, __func__, __LINE__, LANG_LOG_PRIORITY_WARNING, message, ##__VA_ARGS__)
 

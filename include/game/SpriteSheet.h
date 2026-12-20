@@ -28,7 +28,7 @@ public:
 
 	void unload();
 	
-	Sprite* createSprite(const std::string& id, int x, int y, int width, int height, int pivotX, int pivotY, Sprite::SourceRotation rotation);
+	Sprite* createSprite(const std::string& id, int x, int y, int width, int height, int pivotX, int pivotY, Sprite::SourceRotation rotation = Sprite::ROTATION_NONE);
 	
 	void removeSprite(const std::string& id); //Recover name from ABFM
 

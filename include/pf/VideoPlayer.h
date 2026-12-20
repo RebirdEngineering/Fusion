@@ -35,7 +35,7 @@ public:
 
 	void removeListener(VideoPlayerListener* listener); //55
 
-	void setSource(const std::string& filename, float startPositionSeconds); //62
+	void setSource(const std::string& filename, float startPositionSeconds = 0.0f); //62
 
 	void setSource(const VideoPlayerPlayListItem& item); //69 | Recover from iOS VideoPlayerImplBase
 
