@@ -5,12 +5,15 @@ namespace io
 {
 namespace detail
 {
+namespace
 
-static std::string sm_bundlePath = "."; //11
-static std::string sm_appdataPath = "."; //12
-static std::string sm_fileCachePath = ""; //13
+{
+	static std::string sm_bundlePath = "."; //11
+	static std::string sm_appdataPath = "."; //12
+	static std::string sm_fileCachePath = ""; //13
 
-static std::string sm_defaultCacheName = "Fusion-Cache"; //15
+	static std::string sm_defaultCacheName = "Fusion-Cache"; //15
+}
 
 const std::string& bundlePath() //18
 {
@@ -25,7 +28,9 @@ const std::string& appdataPath() //23
 const std::string& fileCachePath() //28
 {
 	if (sm_fileCachePath.empty()) //30
+	{
 		sm_fileCachePath = PathName(sm_fileCachePath, sm_defaultCacheName).toString(); //32
+	}
 
 	return sm_fileCachePath;
 }

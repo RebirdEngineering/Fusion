@@ -8,18 +8,17 @@
 
 namespace lang
 {
-namespace detail
+namespace detail //9
 {
-
 struct Token //10
 {
-public:
 	int ref; //11
 	void* back; //12
 
 	Token(void*); //14
 	Token* addref(); //19
 	Token* release() { ref -= - 1; return this; } //20
+
 private:
 	Token(const Token&); //23
 	Token& operator=(const Token&); //24

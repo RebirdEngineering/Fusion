@@ -7,11 +7,13 @@ namespace pf
 {
 namespace detail
 {
-
-static std::vector<RemoteNotificationsListener*> sm_remoteNotificationListeners; //14
-static std::string sm_lastRemoteNotification; //15
-static std::string sm_remoteNotificationToken; //16
-static Mutex sm_mutex; //17
+namespace
+{
+	static std::vector<RemoteNotificationsListener*> sm_remoteNotificationListeners; //14
+	static std::string sm_lastRemoteNotification; //15
+	static std::string sm_remoteNotificationToken; //16
+	static Mutex sm_mutex; //17
+}
 
 static void addRemoteNotificationListener(RemoteNotificationsListener* listener) //20
 {

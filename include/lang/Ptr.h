@@ -19,7 +19,7 @@ template <class T> class Ptr //16
 {
 public:
 	/** Null pointer. */
-	Ptr()													{ m_ptr = 0;} //22
+	Ptr()													{m_ptr = 0;} //22
 
 	/** Increments object reference count and stores the pointer to an object. */
 	Ptr( T* other )											{if ( other ) other->addReference(); } //27
@@ -43,14 +43,14 @@ public:
 	T*		operator->() const								{assert(m_ptr); return m_ptr;} //64 | Assert on line 168 (RCSSDK)
 
 	/** Increments object reference count and stores the pointer to an object. */
-	Ptr<T>& operator=( T* other )							{Ptr<T> o(other); o.swap(*this); return *this;} //69
+	Ptr<T>& operator=( T* other )								{Ptr o(other); swap(o); return *this;} //69
 
 	/** 
 	 * Releases old reference if any, increments other object reference count and stores the new reference. 
 	 */
-	Ptr<T>& operator=( const Ptr<T>& other )				{T* o = other.ptr(); o->swap(this) return *this;} //74
+	Ptr<T>& operator=( const Ptr<T>& other )					{Ptr o(other); swap(o); return *this;} //74
 
-	void swap(Ptr<T>& other)									{T* temp = m_ptr; m_ptr = other.m_ptr; other.m_ptr = temp;}; //87
+	void swap(Ptr<T>& other)								{T* temp = m_ptr; m_ptr = other.m_ptr; other.m_ptr = temp;} //87
 
 private:
 	T* m_ptr; //93 | Supposed to be U?

@@ -7,40 +7,44 @@
 
 namespace lang
 {
-
+namespace
+{
 int64_t getTimestamp() //17
 {
 	static int64_t baseline = 1000 * time(0); //20
 	int64_t counter = System::currentTimeMillis(); //? //21
 	return counter + baseline;
 }
+}
 
 namespace log
 {
-
-class Data //31
+namespace
 {
-public:
-	Data(); //34
-
-	std::set<Listener*> listeners; //36
-	std::vector<char> buffer; //37
-	Mutex mutex; //38
-};
-
-static Data* s_data; //41
-
-std::string stringify(const char* fmt, va_list args) //43
-{
-	s_data->mutex.lock();
-	if (vsnprintf(s_data->buffer.data(), s_data->buffer.size(), fmt, args) + 1 < 0)
-		return "encoding error";
-	if (vsnprintf(s_data->buffer.data(), s_data->buffer.size(), fmt, args) + 1 > s_data->buffer.size())
+	class Data //31
 	{
-		s_data->buffer.resize(vsnprintf(s_data->buffer.data(), s_data->buffer.size(), fmt, args) + 1);
-		vsnprintf(s_data->buffer.data(), s_data->buffer.size(), fmt, args) + 1; //?
+	public:
+		Data(); //34
+
+		std::set<Listener*> listeners; //36
+		std::vector<char> buffer; //37
+		Mutex mutex; //38
+	};
+
+	static Data* s_data; //41
+
+	std::string stringify(const char* fmt, va_list args) //43 | Correct?
+	{
+		s_data->mutex.lock();
+		if (vsnprintf(s_data->buffer.data(), s_data->buffer.size(), fmt, args) + 1 < 0)
+			return "encoding error";
+		if (vsnprintf(s_data->buffer.data(), s_data->buffer.size(), fmt, args) + 1 > s_data->buffer.size())
+		{
+			s_data->buffer.resize(vsnprintf(s_data->buffer.data(), s_data->buffer.size(), fmt, args) + 1);
+			vsnprintf(s_data->buffer.data(), s_data->buffer.size(), fmt, args) + 1; //?
+		}
+		return s_data->buffer.data(); //?
 	}
-	return s_data->buffer.data(); //?
 }
 
 void log(const std::string& tag, const char* file, const char* function, int line, int priority, const char* message, ...) //59 | Correct? | 4F2C50
@@ -101,7 +105,10 @@ const char* priorityToString(int prio) //128
 
 namespace analytics
 {
-	static std::set<Listener*>* s_listeners; //148
+	namespace
+	{
+		static std::set<Listener*>* s_listeners; //148
+	}
 
 	void log(const std::string& eventname, const std::map<std::string, std::string>& params) //151
 	{

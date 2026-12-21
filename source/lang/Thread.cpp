@@ -125,12 +125,15 @@ void Thread::sleep(unsigned int ms) //140
 #endif
 }
 
-unsigned int getHardwareConcurrency() //158 | TODO
+namespace
 {
-    unsigned int result = 1; //162
-    //mach_msg_type_number_t infoCount = 12; //177
-    //host_basic_info_data_t hostInfo = host_info(; //178
-    return result;
+    unsigned int getHardwareConcurrency() //158 | TODO
+    {
+        unsigned int result = 1; //162
+        //mach_msg_type_number_t infoCount = 12; //177
+        //host_basic_info_data_t hostInfo = host_info(; //178
+        return result;
+    }
 }
 
 void Thread::yield() //Never seen on MSFT?
@@ -144,7 +147,10 @@ void Thread::busyYield()
         yield();
 }
 
-static const unsigned int s_hardwareConcurrency = getHardwareConcurrency(); //200
+namespace
+{
+    static const unsigned int s_hardwareConcurrency = getHardwareConcurrency(); //200
+}
 
 unsigned int Thread::hardwareConcurrency()
 {

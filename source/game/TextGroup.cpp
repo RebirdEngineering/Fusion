@@ -17,22 +17,23 @@ const std::string& TextGroup::get(const std::string& id) const //12
 	return id;
 }
 
-std::string TextGroup::getFormatted(const std::string& id, const TextFormatter& formatter) const //Seen on Android.
+std::string TextGroup::getFormatted(const std::string& id, const TextFormatter& formatter) const //Not on iOS. | Correct?
 {
 	std::string formatted = formatter.format(get(id), this);
 	return formatted;
 }
 
-void TextGroup::getIDs(std::vector<std::string>& idlist) const //Seen on Android.
+void TextGroup::getIDs(std::vector<std::string>& idlist) const //Not on iOS. Correct?
 {
-	//idlist.resize(m_entries.size());
-	//std::map<std::string, std::string>::const_iterator it = m_entries.find(idlist);
-	//int i;
-	/*if (m_entries.size() != idlist.size())
+	/*idlist.resize(m_entries.size());
+
+	int i = 0;
+	for (std::map<std::string, std::string>::const_iterator it = m_entries.begin(); it != m_entries.end(); it++)
 	{
-		m_entries
-		it++;
+		idlist[i] = it->first;
+		i++;
 	}*/
+
 	assert("void TextGroup::getIDs(std::vector<std::string>& idlist) const was not yet decompiled.");
 }
 

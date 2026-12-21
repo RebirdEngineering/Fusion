@@ -27,7 +27,7 @@ public:
 	 *
 	 *
 	 */
-	static void	setSeedFromTime(uint32_t); //29
+	static void	setSeedFromTime(uint32_t seed); //29 | Unknown param.
 
 	/**
 	 * Returns random number between 0 (inclusive) and 1 (exclusive).

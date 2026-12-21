@@ -2,18 +2,64 @@
 #include <math/float3x3.h>
 #include <math/float4x4.h>
 #include <assert.h>
-
+#include <time.h>
 
 BEGIN_NAMESPACE(math) 
 
-
 const float PI = 3.141592653589793f;
 
-
-double RandomUtil::random()
+namespace
 {
-	const double RAND_SCALE = 1.0f / (double(RAND_MAX)+1.0f);
-	return double(rand()) * RAND_SCALE;
+	static bool s_seedSet;
+	static uint32_t s_Q[4096]; //14
+	static uint32_t s_c; //15
+	static uint32_t s_i; //16
+	static uint32_t s_x; //17
+	static uint32_t s_y; //18
+	static uint32_t s_z; //19
+	static uint32_t s_w; //20
+
+	inline uint32_t rand_xorshift() //27 | TODO
+	{
+		uint32_t t; //29
+		return t;
+	}
+
+	inline void init_rand(uint32_t x) //34
+	{
+		//int i; //41
+		//rand_xorshift(); //42
+	}
+
+	inline uint32_t rand_cmwc() //48 | TODO
+	{
+		//uint64_t a = 0x0000495e; //51
+		//uint32_t r = -1, x; //52
+
+		return 0;
+	}
+}
+
+void RandomUtil::setSeed(uint32_t seed) //65
+{
+	init_rand(seed); //67
+}
+
+void RandomUtil::setSeedFromTime(uint32_t seed) //Unused elsewhere.
+{
+	setSeed(time(0));
+}
+
+double RandomUtil::random() //TODO
+{
+	return 0.0;
+
+	//if (!s_seedSet)
+	//	setSeed(0x75BCD15); //81
+	//
+	//rand_cmwc(); //84
+	//
+	//return double(rand()) * ;
 }
 
 double RandomUtil::getRandom(double begin, double end )

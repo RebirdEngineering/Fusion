@@ -8,7 +8,8 @@ using namespace lang;
 
 namespace io
 {
-
+namespace
+{
 struct CSeekInStream //18
 {
 	CSeekInStream() //20
@@ -56,6 +57,7 @@ static SRes Seek_File(void* p, Int64* pos, ESzSeek origin) //51 | Correct?
 	}
 
 	return SZ_OK;
+}
 }
 
 class ZipFile7Zip::Impl : //95

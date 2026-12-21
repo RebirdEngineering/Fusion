@@ -13,7 +13,6 @@ namespace game
 {
 class LabelPool
 {
-	
 public:
 	struct Text { //13
 		Text(const std::string& fontname, int size, int color, const std::string& str, int style); //14 //assert(it != m_labels.end()); //ABC_CHN ABTTCH

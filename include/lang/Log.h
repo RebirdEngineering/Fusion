@@ -5,15 +5,6 @@
 
 namespace lang
 {
-namespace analytics
-{
-
-void log(const std::string& eventname, const std::map<std::string, std::string>& params);
-void addListener(Listener* listener);
-void removeListener(Listener* listener);
-void logCommon(const std::map<std::string, std::string>& params); //Not on iOS.
-
-}
 
 namespace log
 {
@@ -25,15 +16,31 @@ namespace log
 #define LANG_LOG_PRIORITY_DEBUG   4
 #define LANG_LOG_PRIORITY_VERBOSE 5
 
-//std::string stringify(const char* fmt, va_list args);
+void log(const std::string& tag, const char* file, const char* function, int line, int priority, const char* message, ...); //Unofficial?
+
+namespace
+{
+	std::string stringify(const char* fmt, va_list args);
+}
+
 void addListener(Listener* listener);
 void removeListener(Listener* listener);
-void log(const std::string& tag, const char* file, const char* function, int line, int priority, const char* message, ...); //Unofficial?
 const char* priorityToString(int prio); //Unofficial?
 
 //const std::string& tag, const char* file, const char* function, int line, int priority, const char* message, ...
 
 }
+
+namespace analytics
+{
+
+	void log(const std::string& eventname, const std::map<std::string, std::string>& params);
+	void addListener(Listener* listener);
+	void removeListener(Listener* listener);
+	void logCommon(const std::map<std::string, std::string>& params); //Not on iOS.
+
+}
+
 }
 
 #define LANG_LOG_AUDIT(tag, message, ...) lang::log::log(tag, __FILE__, __func__, __LINE__, LANG_LOG_PRIORITY_AUDIT, message, ##__VA_ARGS__) //Assuming unstripped in retail, but we never seen it anywhere.

@@ -12,7 +12,8 @@ using namespace lang;
 
 namespace img
 {
-
+namespace
+{
 static void writefunc(struct png_struct_def* pngptr, unsigned char* data, png_size_t size)
 {
 	OutputStream* out = reinterpret_cast<OutputStream*>(png_get_io_ptr(pngptr));
@@ -33,6 +34,7 @@ static void warninghandler( struct png_struct_def*, const char* )
 {
     //Debug::printf("WARN:  PNG: %s\n"); //[ADD] Assuming this is here from SSTV
 	//LANG_LOG_WARNING("", "WARN:  PNG: %s\n");
+}
 }
 
 void ImageWriter::writePNG( OutputStream& out, const void* data, int width, int height, SurfaceFormat srcformat )

@@ -1,28 +1,31 @@
 #include <util/SHA1.h>
 #include <util/Base16.h>
 
-const unsigned int rol(const unsigned int value, const unsigned int steps = 30) //35 | //Carbon copy of https://code.google.com/archive/p/smallsha1/ (sha1::rol)
+namespace
 {
-	return ((value << steps) | (value >> (32 - steps))); //_rotl(value, steps) //?
-}
-
-void clearWBuffert(unsigned int* buffert) //43 | //Carbon copy of https://code.google.com/archive/p/smallsha1/ (sha1::clearWBuffert)
-{
-	for (int pos = 16; --pos >= 0;) //45
+	inline const unsigned int rol(const unsigned int value,
+		const unsigned int steps) //35 | //Carbon copy of https://code.google.com/archive/p/smallsha1/ (sha1::<unnamed>::rol)
 	{
-		buffert[pos] = 0;
+		return ((value << steps) | (value >> (32 - steps)));
 	}
-}
 
-void innerHash(unsigned int* result, unsigned int* w) //51 | Carbon copy of https://code.google.com/archive/p/smallsha1/ (sha1::innerHash)
-{
-	unsigned int a = result[0]; //53
-	unsigned int b = result[1]; //54
-	unsigned int c = result[2]; //55
-	unsigned int d = result[3]; //56
-	unsigned int e = result[4]; //57
+	inline void clearWBuffert(unsigned int* buffert) //43 | //Carbon copy of https://code.google.com/archive/p/smallsha1/ (sha1::<unnamed>::clearWBuffert)
+	{
+		for (int pos = 16; --pos >= 0;) //45
+		{
+			buffert[pos] = 0;
+		}
+	}
 
-	int round = 0; //59
+	void innerHash(unsigned int* result, unsigned int* w) //51 | Carbon copy of https://code.google.com/archive/p/smallsha1/ (sha1::<unnamed>::innerHash)
+	{
+		unsigned int a = result[0]; //53
+		unsigned int b = result[1]; //54
+		unsigned int c = result[2]; //55
+		unsigned int d = result[3]; //56
+		unsigned int e = result[4]; //57
+
+		int round = 0; //59
 
 #define sha1macro(func,val) \
 			{ \
@@ -34,43 +37,44 @@ void innerHash(unsigned int* result, unsigned int* w) //51 | Carbon copy of http
 				a = t; \
 			}
 
-	while (round < 16)
-	{
-		sha1macro((b & c) | (~b & d), 0x5a827999) //73
-		++round;
-	}
-	while (round < 20)
-	{
-		w[round] = rol((w[round - 3] ^ w[round - 8] ^ w[round - 14] ^ w[round - 16]), 1); //78
-		sha1macro((b & c) | (~b & d), 0x5a827999) //79
-		++round;
-	}
-	while (round < 40)
-	{
-		w[round] = rol((w[round - 3] ^ w[round - 8] ^ w[round - 14] ^ w[round - 16]), 1); //84
-		sha1macro(b ^ c ^ d, 0x6ed9eba1) //85
-		++round;
-	}
-	while (round < 60)
-	{
-		w[round] = rol((w[round - 3] ^ w[round - 8] ^ w[round - 14] ^ w[round - 16]), 1); //90
-		sha1macro((b & c) | (b & d) | (c & d), 0x8f1bbcdc) //91
-		++round;
-	}
-	while (round < 80)
-	{
-		w[round] = rol((w[round - 3] ^ w[round - 8] ^ w[round - 14] ^ w[round - 16]), 1); //96
-		sha1macro(b ^ c ^ d, 0xca62c1d6) //97
-		++round;
-	}
+		while (round < 16)
+		{
+			sha1macro((b & c) | (~b & d), 0x5a827999) //73
+				++round;
+		}
+		while (round < 20)
+		{
+			w[round] = rol((w[round - 3] ^ w[round - 8] ^ w[round - 14] ^ w[round - 16]), 1); //78
+			sha1macro((b & c) | (~b & d), 0x5a827999) //79
+				++round;
+		}
+		while (round < 40)
+		{
+			w[round] = rol((w[round - 3] ^ w[round - 8] ^ w[round - 14] ^ w[round - 16]), 1); //84
+			sha1macro(b ^ c ^ d, 0x6ed9eba1) //85
+				++round;
+		}
+		while (round < 60)
+		{
+			w[round] = rol((w[round - 3] ^ w[round - 8] ^ w[round - 14] ^ w[round - 16]), 1); //90
+			sha1macro((b & c) | (b & d) | (c & d), 0x8f1bbcdc) //91
+				++round;
+		}
+		while (round < 80)
+		{
+			w[round] = rol((w[round - 3] ^ w[round - 8] ^ w[round - 14] ^ w[round - 16]), 1); //96
+			sha1macro(b ^ c ^ d, 0xca62c1d6) //97
+				++round;
+		}
 
 #undef sha1macro
 
-	result[0] += a;
-	result[1] += b;
-	result[2] += c;
-	result[3] += d;
-	result[4] += e;
+		result[0] += a;
+		result[1] += b;
+		result[2] += c;
+		result[3] += d;
+		result[4] += e;
+	}
 }
 
 namespace util

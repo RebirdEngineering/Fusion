@@ -142,9 +142,6 @@ public:
 
 private:
 	void	registerClosure( const char* name, const LuaFunctor* lf, LuaState::CFunction dispatcher ); //401
-
-	LuaObject(const LuaObject&);
-	LuaObject& operator=(const LuaObject&);
 };
 
 

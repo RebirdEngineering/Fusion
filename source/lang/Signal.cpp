@@ -87,14 +87,17 @@ const int64_t NSEC_BY_SEC = 1000000000; //143
 
 const int64_t NSEC_BY_MSEC = 1000000; //145
 
-timespec from_msec(uint32_t msec) //157
+namespace
 {
-	timespec ret; //159
-	int64_t nsec_total; //160
-	int64_t nsec_rem; //161
-	uint32_t set_total; //162
-	return ret;
-	//return ((NSEC_BY_MSEC * msec - NSEC_BY_MSEC * msec % NSEC_BY_SEC) / NSEC_BY_MSEC);
+	timespec from_msec(uint32_t msec) //157 | TODO
+	{
+		timespec ret; //159
+		int64_t nsec_total; //160
+		int64_t nsec_rem; //161
+		uint32_t set_total; //162
+		return ret;
+		//return ((NSEC_BY_MSEC * msec - NSEC_BY_MSEC * msec % NSEC_BY_SEC) / NSEC_BY_MSEC);
+	}
 }
 
 class Signal::Impl //172 | //POSIX (TODO), 0x4C bytes. //TODO Separate class for MSFT b4 Posix? Line numbers suggest so.

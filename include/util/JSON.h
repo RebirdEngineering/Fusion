@@ -28,7 +28,7 @@ public:
 	public:
 		ParseError(const lang::Format& msg) : JSONException(msg) {} //47
 		ParseError(const lang::Format& msg, int line, const std::string& desc, const std::string& position) : JSONException(msg), line(line), description(desc), position(position) {} //48
-		virtual ~ParseError(); //49
+		~ParseError(); //49
 		int line; //50
 		std::string description; //51
 		std::string position; //52

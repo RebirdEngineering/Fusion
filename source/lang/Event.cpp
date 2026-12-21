@@ -37,11 +37,13 @@ void Link::disconnect()
 
 	//m_changeStatus.assign(m_status, DISCONNECTED);
 }
-
-static Mutex s_mutex; //40
-static size_t nextEvent; //41
-static std::vector<std::pair<float, std::function<void()>>> s_staging; //42
-static std::vector<std::pair<float, std::function<void()>>> s_queue; //43
+namespace
+{
+	static Mutex s_mutex; //40
+	static size_t nextEvent; //41
+	static std::vector<std::pair<float, std::function<void()>>> s_staging; //42
+	static std::vector<std::pair<float, std::function<void()>>> s_queue; //43
+}
 
 namespace detail
 {

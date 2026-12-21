@@ -9,6 +9,8 @@
 #include <shlobj.h>
 #endif
 
+namespace
+{
 static int fsyncHelper(FILE* file) //88 | 465450
 {
 #ifdef PLATFORM_WIN32
@@ -42,6 +44,7 @@ static int fsyncHelper(FILE* file) //88 | 465450
 static int moveFileHelper(const std::string& oldName, const std::string& newName) //RCSSDKLIB | Not in DWARF?
 {
 	return rename(oldName.c_str(), newName.c_str()); //96
+}
 }
 
 using namespace lang;

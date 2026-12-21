@@ -5,7 +5,8 @@ using namespace lang;
 
 namespace io
 {
-
+namespace
+{
 const char* names[] = //11
 {	"UNKNOWN",
 	"BMP",
@@ -25,6 +26,7 @@ const char* names[] = //11
 	"RAW",
 	"WEBP"
 };
+}
 
 FileFormat guessFileFormat( const std::string& filename ) //30
 {
