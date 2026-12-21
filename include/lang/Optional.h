@@ -5,9 +5,9 @@
 
 namespace lang
 {
-	struct none_t;
+	struct none_t; //11
 
-	template <typename T> struct optional
+	template <typename T> struct optional //29
 	{
 	public:
 		optional(); //34
@@ -20,9 +20,9 @@ namespace lang
 
 		void emplace(); //76
 
-		optional<T>& operator=(const optional<T>&); //92
+		optional<T>& operator=(const optional<T>& rhs); //92
 
-		optional<T>& operator=(const T&); //111
+		optional<T>& operator=(const T& value); //111
 
 		void reset() //122
 		{
@@ -32,8 +32,7 @@ namespace lang
 
 		~optional() //131
 		{
-			reset();
-			delete storage;
+			reset(); //133
 		}
 
 		typedef optional<T>& safe_bool_type; //137

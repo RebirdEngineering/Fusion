@@ -15,7 +15,7 @@ namespace pf
 		{
 		}
 
-		bool consumeKey(std::string key, std::string udid, bool*, bool*)
+		bool consumeKey(std::string key, std::string udid, bool* param3, bool* param4)
 		{
 			return false;
 		}
@@ -25,12 +25,12 @@ namespace pf
 			return "";
 		}
 
-		bool areDeviceIDsEqual(const std::string&, const std::string&)
+		bool areDeviceIDsEqual(const std::string& param1, const std::string& param2)
 		{
 			return false;
 		}
 	};
 
-//#include <pf/common/DrmV2.h> //TODO
+#include <pf/common/DrmV2.h> //TODO
 
 }

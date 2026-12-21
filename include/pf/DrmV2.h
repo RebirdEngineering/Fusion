@@ -16,11 +16,12 @@ public:
 
 	~DrmV2(); //30
 
-	bool consumeKey(std::string key, std::string udid, bool*, bool*); //39
+	bool consumeKey(std::string key, std::string udid, bool* param3, bool* param4); //39
 
 	std::string getDeviceID(); //47
 
-	bool areDeviceIDsEqual(const std::string&, const std::string&); //52
+	bool areDeviceIDsEqual(const std::string& param1, const std::string& param2); //52
+
 private:
 	P(DrmV2Impl) m_impl; //55
 	DrmV2(const DrmV2&); //56

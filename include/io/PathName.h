@@ -3,7 +3,7 @@
 
 #include <lang/pp.h>
 
-namespace io
+namespace io //6
 { 
 
 class PropertyParser;

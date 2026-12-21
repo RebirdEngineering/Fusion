@@ -28,8 +28,8 @@ file(GLOB PF_SRC "*.cpp" "detail/*.cpp")
 #endif()
 
 if(WIN32)
-    file(GLOB PF_DUMMY_SRC "dummy/*.cpp")
-    list(APPEND PF_SRC ${PF_DUMMY_SRC})
+    file(GLOB PF_WIN32_SRC "dummy/*.cpp" "win32/*.cpp")
+    list(APPEND PF_SRC ${PF_WIN32_SRC})
 endif()
 
 add_compile_definitions(_LIB)

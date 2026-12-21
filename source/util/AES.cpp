@@ -12,7 +12,7 @@ class AES::Impl : //15
 	public Object
 {
 public:
-	Impl(const std::vector<unsigned char> & key, KeyLengthBits keyLength, PadMode pad) : //19-49
+	Impl(const std::vector<unsigned char> & key, KeyLengthBits keyLength, PadMode pad) : //19-49 | 4D38E0
 		m_key(key),
 		m_padMode(pad)
 	{
@@ -43,7 +43,7 @@ public:
 			//m_key.clear();
 	}
 
-	void encrypt(const unsigned char* begin, const unsigned char* end, std::vector<unsigned char>& out) //57
+	void encrypt(const unsigned char* begin, const unsigned char* end, std::vector<unsigned char>& out) //57 | 4D3C90
 	{
 		if (m_padMode == PAD_MODE_NOPAD)
 		{

@@ -5,7 +5,7 @@
 #include <io/InputStream.h>
 #include <external/vjson/vjson.h>
 
-namespace util
+namespace util //19
 {
 class JSON : //23
 	public lang::Object

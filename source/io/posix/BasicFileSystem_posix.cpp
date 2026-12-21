@@ -11,29 +11,32 @@
 
 #include <corecrt_io.h> //Windows hotfix, to remove later, just so we can compile it on Win for testing
 #include <sys/stat.h>
-//#include <utime.h>
+#include <utime.h>
 
-//#include <ftw.h>
+#include <ftw.h>
 
 using namespace lang;
 
-int removeDirectoryItem(const char* fpath, const struct stat* sb, int typeflag/* FTW* ftwbuf*/) //26, TODO MATCH THIS SYMBOL
+namespace //24
 {
-	return remove(fpath); //COMMENTED FOR APPLE
-}
+	int removeDirectoryItem(const char* fpath, const struct stat* sb, int typeflag, FTW* ftwbuf) //26
+	{
+		return remove(fpath); //COMMENTED FOR APPLE
+	}
 
-void statOrThrow(const std::string& path, struct stat* statbuf) //46
-{
-	if (stat(path.c_str(), statbuf)) //48
-		throwError(io::IOException(Format("Failed to stat file '{0}' with errno {1} ({2})", path, errno, strerror(errno)))); //49
-}
+	void statOrThrow(const std::string& path, struct stat* statbuf) //46
+	{
+		if (stat(path.c_str(), statbuf)) //48
+			throwError(io::IOException(Format("Failed to stat file '{0}' with errno {1} ({2})", path, errno, strerror(errno)))); //49
+	}
 
-void createMissing(const std::string& path) //76
-{
-	std::string parent = io::PathName(path).parent().toString(); //78
+	void createMissing(const std::string& path) //76
+	{
+		std::string parent = io::PathName(path).parent().toString(); //78
 
-	if (parent.empty()) //80
-		io::BasicFileSystem::createDirectory(path, true);
+		if (parent.empty()) //80
+			io::BasicFileSystem::createDirectory(path, true);
+	}
 }
 
 namespace io

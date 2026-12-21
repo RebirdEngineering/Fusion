@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-namespace lang
+namespace lang //3
 {
 	template <unsigned int Align, unsigned int Size> struct aligned_storage //47
 	{

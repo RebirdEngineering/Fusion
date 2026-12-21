@@ -15,7 +15,7 @@ namespace lang
 	namespace detail
 	{
 		template <class T> struct default_delete { //14
-			operator()(T* p) const //15
+			void operator()(T* p) const //15
 			{
 				delete p;
 			}
@@ -33,7 +33,7 @@ namespace lang
 		{
 		} //40
 
-		unique_base(unique_base&& other) : m_pointer(other.release()) //42 | Correct?
+		unique_base(unique_base& other) : m_pointer(other.release()) //42 | Correct?
 		{
 		}
 
@@ -42,9 +42,12 @@ namespace lang
 			Deleter{}(m_pointer); //48
 		}
 
-		void swap(unique_base& other); //51 | Unknown parameters. Guess? Not seen on iOS and RCSSDK.
+		void swap(unique_base& other) //51 | Unknown parameters. Guess? Not seen on iOS and RCSSDK.
+		{
+			//std::swap(m_pointer, other.m_pointer)
+		}
 
-		unique_base& operator=(const unique_base&& other) //58 | Unknown parameter.
+		unique_base& operator=(unique_base&& other) //58 | Unknown parameter.
 		{
 			if (*this != other)
 				*this = other.release();
@@ -84,7 +87,7 @@ namespace lang
 		T* m_pointer; //99 | Is this supposed to be a typedef?
 	};
 
-	template <class T, class Deleter = detail::default_delete<T>> class unique_ptr : unique_base<T, Deleter> //110
+	template <class T, class Deleter = detail::default_delete<T>> class unique_ptr : public unique_base<T, Deleter> //110
 	{
 	public:
 		unique_ptr() : unique_base(0) //115
@@ -108,13 +111,13 @@ namespace lang
 		safe_bool_t operator*() const //133 | Correct? return labelled as type?
 		{
 			assert(this->m_pointer); //135 (RCSSDK)
-			return *this;
+			return *this->m_pointer;
 		}
 
 		T* operator->() const //139
 		{
 			assert(this->m_pointer); //141 (RCSSDK)
-			return *this;
+			return this->m_pointer;
 		}
 
 	private:

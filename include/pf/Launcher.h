@@ -29,7 +29,7 @@ public:
 
 	bool openProgram(const std::string& target); //53
 
-	bool canOpenProgram(const std::string& target, const std::string& minVersion); //62
+	bool canOpenProgram(const std::string& target, const std::string& minVersion = ""); //62
 
 	bool openSMS(const std::string&, const std::string&, const std::string&, const std::string&); //67, unknown params.
 

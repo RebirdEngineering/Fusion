@@ -1,9 +1,8 @@
 #ifndef _NET_HTTPSTATUSCODE_H
 #define _NET_HTTPSTATUSCODE_H
 
-namespace net
+namespace net //3
 {
-
 enum HttpStatusCode //8
 {
 	HTTP_CONTINUE = 100,

@@ -9,5 +9,5 @@ file(GLOB LANG_SRC "*.cpp")
     list(APPEND LANG_SRC "dummy/AutoReleasePool_dummy.cpp")
 #endif()
 
-add_compile_definitions(_LIB)
+add_compile_definitions(_LIB WEBP_USE_THREAD)
 add_library(lang STATIC ${LANG_SRC})

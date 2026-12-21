@@ -1,8 +1,6 @@
 #ifndef _GAME_COMMON_SYSTEMFONT_H
 #define _GAME_COMMON_SYSTEMFONT_H
 
-//OFF FOR NOW
-
 //const std::vector<std::string>& SystemFont::getAvailableFontNames()
 //{
 //	return m_impl->getAvailableFontNames();

@@ -3,7 +3,7 @@
 
 #include <lang/pp.h>
 
-namespace io
+namespace io ///5
 {
 
 class InputStream;

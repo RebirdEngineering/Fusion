@@ -24,7 +24,7 @@ public:
 
 	bool isAvailable(); //33
 
-	bool addNotificationAfter(const std::string& eventName, float seconds, const std::string& eventText, const std::string& eventIcon, const std::string& eventSound); //45 | Mangled symbol suggests this
+	bool addNotificationAfter(const std::string& eventName, float seconds, const std::string& eventText, const std::string& eventIcon, const std::string& eventSound = ""); //45 | Mangled symbol suggests this
 
 	bool removeNotification(const std::string& eventName); //53
 

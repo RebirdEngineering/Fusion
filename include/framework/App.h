@@ -6,7 +6,7 @@
 #include <framework/OSInterface.h>
 //#include <lua/LuaTable.h>
 
-namespace lua
+namespace lua //11
 {
 	class LuaTable;
 }
@@ -535,7 +535,7 @@ public:
 	/**
 	 * Request application exit.
 	 */
-	void							quit( int returnCode ); //572 | [EDIT] Add return code
+	void							quit( int returnCode = 0 ); //572 | [EDIT] Add return code
 
 	/**
 	 * Sets default data path.
