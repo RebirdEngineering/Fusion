@@ -17,6 +17,7 @@ namespace log
 #define LANG_LOG_PRIORITY_VERBOSE 5
 
 void log(const std::string& tag, const char* file, const char* function, int line, int priority, const char* message, ...); //Unofficial?
+void logInternal(const std::string& tag, const char* file, const char* function, int line, int priority, const char* message, va_list args;
 
 namespace
 {
