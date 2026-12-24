@@ -1067,14 +1067,14 @@ void LuaTable::read(const std::string& in)
 	}
 }
 
-void LuaTable::traverse(LuaTableVisitor& visitor) //1169
+void LuaTable::traverse(LuaTableVisitor& visitor) //1169 | 47AD80
 {
 	visitor.closeTable();
 	traverseRecursively(visitor);
 	visitor.start();
 }
 
-void LuaTable::traverseRecursively(LuaTableVisitor& visitor) //1176-1290 | TODO
+void LuaTable::traverseRecursively(LuaTableVisitor& visitor) //1176-1290 | 47A9B0 | TODO
 {
 	/*assert(m_luastate); //guess
 

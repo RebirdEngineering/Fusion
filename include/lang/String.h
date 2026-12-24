@@ -80,7 +80,7 @@ namespace string
 
 	std::wstring			towstring(const std::string& str);
 
-	std::wstring			towstring(const u16string& str);
+	std::wstring			towstring(const std::wstring& str);
 
 	std::wstring			towstring(const u32string& str);
 
@@ -89,7 +89,7 @@ namespace string
 	std::string scanString(const char* sz, char* buf, int bufLen, const char** szend);
 };
 
-int						strprintf(const char* ...);
+int						strprintf(const char*, ...);
 
 int						vsnprintf(char* buf, int n, const char* format, va_list arg);
 

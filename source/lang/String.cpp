@@ -1,5 +1,6 @@
 #include <lang/String.h>
 #include <lang/UTFConverter.h>
+#include <stdarg.h>
 
 namespace lang
 {
@@ -107,7 +108,133 @@ std::vector<std::string> string::split(const std::string& str, const std::string
 	return result;
 }
 
-std::string string::toUTF8string(const u16string& str) //402-436 | Correct? | similar to KA3D [int String::getBytes( void* buf, int bufsize, Converter& encoder ) const]
+namespace string
+{
+	namespace //Is the template always 4?
+	{
+		template <unsigned long N = sizeof(unsigned long)> std::string tostringimpl(const std::wstring& str) //Not on iOS, correct?
+		{
+			std::string result;
+
+			UTFConverter encoder(UTFConverter::ENCODING_UTF8);
+
+			const std::wstring::value_type* s = str.data();
+			int len = str.length();
+			int read = 0;
+
+			while (read < len)
+			{
+				int cp = *(s + 4 * read);
+
+				char temp[4];
+				int encodedbytes = 0;
+				if (encoder.encode(&temp, &cp, &encodedbytes, cp))
+				{
+					result.append(temp, encodedbytes);
+				}
+			}
+
+			return result;
+		}
+
+		template <unsigned long N = sizeof(unsigned long)> u16string tou16stringimpl(const std::wstring& str) //Not on iOS, Correct?
+		{
+			u16string result;
+
+			UTFConverter encoder(UTFConverter::ENCODING_UTF16);
+
+			const std::wstring::value_type* s = str.data();
+			int len = str.length();
+			int read = 0;
+
+			while (read < len)
+			{
+				u16string::value_type temp[2];
+				int cp = *(s + 4 * read);
+				int encodedbytes = 0;
+				if (encoder.encode(temp, &cp, &encodedbytes, cp))
+				{
+					result.append(temp, encodedbytes / 2);
+				}
+				else
+				{
+					read++;
+				}
+			}
+
+			return result;
+		}
+
+		template <unsigned long N = sizeof(unsigned long)> u32string tou32stringimpl(const std::wstring& str)
+		{
+			u32string ret(str.begin(), str.end());
+			return ret;
+		}
+
+		template <unsigned long N = sizeof(unsigned long)> std::wstring towstringimpl(const std::string& str) //Not on iOS, Correct?
+		{
+			std::wstring result;
+
+			UTFConverter decoder(UTFConverter::ENCODING_UTF8);
+
+			const char* s = str.data();
+			int len = str.length();
+			int read = 0;
+
+			while (read < len)
+			{
+				int decodedbytes = 1;
+				int cp;
+				if (decoder.decode(read + s, len + s, &decodedbytes, &cp))
+				{
+					result.push_back(cp);
+				}
+				else
+				{
+					read++;
+				}
+			}
+
+			return result;
+		}
+
+		template <unsigned long N = sizeof(unsigned long)> std::wstring towstringimpl(const std::wstring& str) //Not on iOS, Correct?
+		{
+			std::wstring result;
+
+			UTFConverter decoder(UTFConverter::ENCODING_UTF16);
+
+			const std::wstring::value_type* s = str.data();
+			int len = str.length();
+			int read = 0;
+
+			while (read < len)
+			{
+				int decodedbytes = 0;
+				int cp;
+				if (decoder.decode(read + s, len + s, &decodedbytes, &cp))
+				{
+					result.push_back(cp);
+					read += decodedBytes / 2;
+				}
+				else
+				{
+					read++;
+				}
+			}
+
+			return result;
+		}
+
+		template <unsigned long N = sizeof(unsigned long)> std::wstring towstringimpl(const u32string& str) //Not on iOS, Correct?
+		{
+			std::wstring ret(str.begin(), str.end());
+			return ret;
+		}
+	}
+	//}
+
+std::string string::toUTF8string(const u16string& str) //402-436 | Correct? | similar to KA3D [int String::getBytes( void* buf, int bufsize, Converter&encoder ) const]
 {
 	std::string result; //404
 
@@ -168,35 +295,10 @@ std::string string::toUTF8string(const u32string& str) //438-461 | Correct?
 	return result;
 }
 
-std::string string::toUTF8string(const std::wstring& str) //Correct? | Not on iOS.
+std::string string::toUTF8string(const std::wstring& str) //Not on iOS.
 {
-	return ""; //tostringimpl(str);
+	return tostringimpl(str);
 }
-
-//std::string string::tostringimpl(const std::wstring& str) //Not on iOS
-//{
-//	std::string result;
-//
-//	UTFConverter encoder(UTFConverter::ENCODING_UTF8);
-//
-//	const std::wstring::value_type* s = str.data();
-//	int len = str.length();
-//	int read = 0;
-//
-//	while (read < len)
-//	{
-//		int cp = *(s + 4 * read);
-//
-//		char temp[4];
-//		int encodedbytes = 0;
-//		if (encoder.encode(&temp, &cp, &encodedbytes, cp))
-//		{
-//			result.append(temp, encodedbytes);
-//		}
-//	}
-//
-//	return result;
-//}
 
 u16string string::toUTF16string(const std::string& str) //468-502 | 4F4EC0 | Correct?
 {
@@ -261,49 +363,21 @@ u16string string::toUTF16string(const u32string& str) //Not on iOS.
 	return result;
 }
 
-//u16string string::toUTF16string(const std::wstring& str) //TODO | Not on iOS.
-//{
-//	return tou16stringimpl(str);
-//}
-
-//u16string tou16stringimpl(const std::wstring& str)
-//{
-//	u16string result;
-//
-//	UTFConverter encoder(UTFConverter::ENCODING_UTF16);
-//
-//	const std::wstring::value_type* s = str.data();
-//	int len = str.length();
-//	int read = 0;
-//
-//	while (read < len)
-//	{
-//		u16string::value_type temp[2];
-//		int cp = *(s + 4 * read);
-//		int encodedbytes = 0;
-//		if (encoder.encode(temp, &cp, &encodedbytes, cp))
-//		{
-//			result.append(temp, encodedbytes / 2);
-//		}
-//		else
-//		{
-//			read++;
-//		}
-//	}
-//
-//	return result;
-//}
+u16string string::toUTF16string(const std::wstring& str) //TODO | Not on iOS.
+{
+	return tou16stringimpl(str);
+}
 
 u32string string::toUTF32string(const std::string& str) //534-561 | Correct?
 {
 	u32string result; //536
 
 	UTFConverter decoder(UTFConverter::ENCODING_UTF8); //538
-	
+
 	const char* s = str.data(); //540 | ?
 	int len = str.length(); //541
 	int read = 0; //542
-	
+
 	while (read < len)
 	{
 		int decodedbytes = 0; //546
@@ -350,91 +424,25 @@ u32string string::toUTF32string(const u16string& str) //TODO | Not on iOS.
 	return result;
 }
 
-//u32string string::toUTF32string(const std::wstring& str) //TODO | Not on iOS.
-//{
-//	return tou32stringimpl(str);
-//}
+u32string string::toUTF32string(const std::wstring& str) //Not on iOS.
+{
+	return tou32stringimpl(str);
+}
 
-//u32string string::tou32stringimpl(const std::wstring str) //TODO | Not on iOS.
-//{
-//	u32string ret;
-//	return ret;
-//}
+std::wstring string::towstring(const std::string& str) //Not on iOS.
+{
+	return towstringimpl(str);
+}
 
-//std::wstring string::towstring(const std::string& str) //TODO | Not on iOS.
-//{
-//	return towstringimpl(str);
-//}
+std::wstring string::towstring(const std::wstring& str) //Not on iOS.
+{
+	return towstringimpl(str);
+}
 
-//std::wstring string::towstringimpl(const std::string& str) //TODO | Not on iOS.
-//{
-//	std::wstring result;
-//
-//	UTFConverter decoder(UTFConverter::ENCODING_UTF8);
-//
-//	const char* s = str.data();
-//	int len = str.length();
-//	int read = 0;
-//
-//	while (read < len)
-//	{
-//		int decodedbytes = 1;
-//		int cp;
-//		if (decoder.decode(read + s, len + s, &decodedbytes, &cp))
-//		{
-//			result.push_back(cp);
-//		}
-//		else
-//		{
-//			read++;
-//		}
-//	}
-//
-//	return result;
-//}
-
-//std::wstring string::towstring(const u16string& str) //TODO | Not on iOS.
-//{
-//	return towstringimpl(str);
-//}
-
-//std::wstring string::towstringimpl(const u16string& str) //TODO | Not on iOS.
-//{
-//	std::wstring result;
-//
-//	UTFConverter decoder(UTFConverter::ENCODING_UTF16);
-//
-//	const std::wstring::value_type* s = str.data();
-//	int len = str.length();
-//	int read = 0;
-//
-//	while (read < len)
-//	{
-//		int decodedbytes = 0;
-//		int cp;
-//		if (decoder.decode(read + s, len + s, &decodedbytes, &cp))
-//		{
-//			result.push_back(cp);
-//			read += decodedBytes / 2;
-//		}
-//		else
-//		{
-//			read++;
-//		}
-//	}
-//
-//	return result;
-//}
-
-//std::wstring string::towstring(const u32string& str) //TODO | Not on iOS.
-//{
-//	return towstringimpl(str);
-//}
-
-//std::wstring string::towstringimpl(const u32string& str) //TODO | Not on iOS.
-//{
-// //?
-//}
+std::wstring string::towstring(const u32string& str) //Not on iOS.
+{
+	return towstringimpl(str);
+}
 
 double string::scanDouble(const char* nptr, const char** endptr, int* err) //TODO | Not on iOS.
 {
@@ -471,7 +479,9 @@ std::string string::scanString(const char* sz, char* buf, int bufLen, const char
 	return buf;
 }
 
-int snprintf(char*, int, const char*, ...) //TODO
+}
+
+int snprintf(char* s, int maxLen, const char* format, ...) //TODO
 {
 	va_list args;
 	//va_start(args, )
@@ -479,13 +489,13 @@ int snprintf(char*, int, const char*, ...) //TODO
 	return ret;
 }
 
-int vsnprintf(char* buf, int n, const char* format, va_list arg) //813
+int vsnprintf(char* buf, int n, const char* format, va_list arg) //813 | https://cplusplus.com/reference/cstdio/vsnprintf/
 {
 	int ret = ::vsnprintf(buf, n, format, arg); //815
 	return ret;
 }
 
-int strprintf(std::string&, const char*, ...) //TODO
+int strprintf(const char*, ...) //TODO
 {
 	va_list args;
 	//va_start(args, fmt);
