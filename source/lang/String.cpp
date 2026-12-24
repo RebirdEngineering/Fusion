@@ -215,7 +215,7 @@ namespace string
 				if (decoder.decode(read + s, len + s, &decodedbytes, &cp))
 				{
 					result.push_back(cp);
-					read += decodedBytes / 2;
+					read += decodedbytes / 2;
 				}
 				else
 				{
@@ -232,7 +232,6 @@ namespace string
 			return ret;
 		}
 	}
-	//}
 
 std::string string::toUTF8string(const u16string& str) //402-436 | Correct? | similar to KA3D [int String::getBytes( void* buf, int bufsize, Converter&encoder ) const]
 {
@@ -481,39 +480,61 @@ std::string string::scanString(const char* sz, char* buf, int bufLen, const char
 
 }
 
-int snprintf(char* s, int maxLen, const char* format, ...) //TODO
+inline int snprintf(char* buf, int n, const char* format, ...) //Correct? not on iOS. | https://cplusplus.com/reference/cstdio/snprintf/
 {
 	va_list args;
-	//va_start(args, )
-	int ret; //= ::vsnprintf(buf, n, format, arg);
+	va_start(args, format);
+	int ret = ::vsnprintf(buf, n, format, args);
 	return ret;
 }
 
-int vsnprintf(char* buf, int n, const char* format, va_list arg) //813 | https://cplusplus.com/reference/cstdio/vsnprintf/
+inline int vsnprintf(char* buf, int n, const char* format, va_list arg) //Correct? | 813 | https://cplusplus.com/reference/cstdio/vsnprintf/
 {
 	int ret = ::vsnprintf(buf, n, format, arg); //815
 	return ret;
 }
 
-int strprintf(const char*, ...) //TODO
+inline std::string strprintf(std::string& str, const char* format, ...) //Correct?, not on iOS. | Definitely returns a string.
 {
 	va_list args;
-	//va_start(args, fmt);
-	int ret; //= vstrprintf("", "", args);
-	return ret;
+	va_start(args, format);
+	vstrprintf(str, format, args);
+	return str;
 }
 
-int vstrprintf(const char*, ...) //TODO
+inline int vstrprintf(std::string& str, const char* format, va_list arg) //Correct? not on iOS.
 {
-	int ret;
-	return ret;
+	char* buf = 0;
+	if (str.size() != 0)
+		*buf = str[0];
+
+	int size = vsnprintf(buf, str.size(), format, arg);
+
+	if (size >= 0)
+	{
+		if (size + 1 > str.size())
+		{
+			str.resize(size + 1);
+			vsnprintf(&str[0], str.size(), format, arg);
+		}
+
+		str.resize(size);
+	}
+
+	else
+	{
+		str.resize(0);
+	}
+
+	return size;
 }
 
-int strprintf(const char*, ...) //TODO
+std::string strprintf(const char* format, ...) //Correct? Not on iOS. We never seen this function be called.
 {
 	va_list args;
-	//va_start(args, fmt);
-	int ret; //= vstrprintf("", "", args);
+	va_start(args, format);
+	std::string ret;
+	vstrprintf(ret, format, args);
 	return ret;
 }
 

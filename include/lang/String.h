@@ -89,15 +89,15 @@ namespace string
 	std::string scanString(const char* sz, char* buf, int bufLen, const char** szend);
 };
 
-int						strprintf(const char*, ...);
+int						snprintf(char* buf, int n, const char* format);
 
 int						vsnprintf(char* buf, int n, const char* format, va_list arg);
 
-int						snprintf(char* buf, int n, const char* format);
+std::string						strprintf(std::string& str, const char* format, ...);
 
-int						vstrprintf(std::string&, const char*, char*);
+int						vstrprintf(std::string& str, const char* format, va_list arg);
 
-int						strprintf(const std::string&, const char* ...);
+std::string						strprintf(const char* format, ...);
 
 
 } // lang
