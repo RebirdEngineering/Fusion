@@ -1,10 +1,10 @@
 #ifndef _FRAMEWORK_APP_H
 #define _FRAMEWORK_APP_H
 
-
+#include <io/PathName.h>
+#include <lang/Object.h>
 #include <lang/Event.h>
 #include <framework/OSInterface.h>
-//#include <lua/LuaTable.h>
 
 namespace lua //11
 {
@@ -22,7 +22,7 @@ namespace gr {
 namespace framework
 {
 
-class TouchEvent //[ADD]
+class TouchEvent //17
 {
 public:
 	TouchEvent(); //20
@@ -35,7 +35,7 @@ public:
 	bool operator==(const TouchEvent&) const; //27
 };
 
-struct DropFiles //30 | [ADD]
+struct DropFiles //30
 {
 	std::vector<std::string> fileNames; //32
 	int x; //33
@@ -101,7 +101,7 @@ public:
 		Configuration(); //93
 	};
 
-	enum ControllerAxis //96 | This was never used in the engine.
+	enum ControllerAxis //96 | This was never used in mobile builds using the engine, maybe Windows...
 	{
 		AXIS_UNKNOWN,
 		GAMEPAD_LEFT_STICK_X,

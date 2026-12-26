@@ -55,7 +55,15 @@ public:
 
 	JSON(const JSON& other); //114
 
-	explicit JSON(bool value); //130 | //I feel like you could've used templates here but whatever
+	template <class Integral> explicit JSON(Integral value, std::enable_if<std::is_integral<Integral>::value, void>::type*) : //122 | rcs::Wallet::WalletImpl::writeRecoveryData calls this set to 1 | Correct?
+		lang::Object(),
+		m_type(Number),
+		m_double(value),
+		m_int64(value)
+	{
+	}
+
+	explicit JSON(bool value); //130
 
 	explicit JSON(double value); //133
 
@@ -72,6 +80,11 @@ public:
 	JSON& operator=(const JSON& other); //154
 
 	JSON& operator=(bool value); //162
+
+	template <class Integral> typename std::enable_if<std::is_integral<Integral>::value, JSON&>::type operator=(Integral value) //166
+	{
+		return *this = JSON(value, 0);
+	}
 
 	JSON& operator=(double value); //172
 

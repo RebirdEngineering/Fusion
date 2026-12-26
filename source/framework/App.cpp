@@ -1,5 +1,5 @@
 #include <framework/App.h>
-#include <io/PathName.h> //Redundant?
+//#include <io/PathName.h> //Redundant?
 #include <lua/LuaTable.h>
 
 
@@ -461,7 +461,7 @@ void App::setDataPath( const std::string& datapath ) //447
 	m_dataPath = PathName(datapath);
 }
 
-std::string App::path( const std::string& filename ) const //452
+std::string App::path( const std::string& filename ) const //452 | 446D20
 {
     PathName(m_os->getDefaultDataPath(), m_dataPath.toString()); //454
     return PathName(PathName(m_os->getDefaultDataPath(), m_dataPath), PathName(filename)).toString(); //455
@@ -476,7 +476,7 @@ bool App::setControlsPresent(bool)
 	return true;
 }
 
-#ifndef PLATFORM_IOS //Inexistent on iOS but exists on Android, OSX and PC.
+#ifndef PLATFORM_IOS //Inexistent on iOS but exists on Android, OSX and PC. Is this part of AB or the engine itself?
 void parseConfigFromLuaTable(App::Configuration& config, LuaTable& table) //446F10 | Correct?
 {
 	if (table.isString("name")) config.name = table.getString("name");
@@ -487,7 +487,7 @@ void parseConfigFromLuaTable(App::Configuration& config, LuaTable& table) //446F
 	if (table.isBoolean("showCursor")) config.showCursor = table.getBoolean("showCursor");
 	if (table.isBoolean("depthbuffer")) config.depthbuffer = table.getBoolean("depthbuffer");
 	if (table.isBoolean("captureMouse")) config.captureMouse = table.getBoolean("captureMouse");
-	if (table.isString("dllPath")) config.dllPath = table.getBoolean("dllPath"); //A boolean? A string still works but you could simply pass one instead of a string!
+	if (table.isString("dllPath")) config.dllPath = table.getString("dllPath");
 	if (table.isString("iconResourceID")) config.iconResourceID = table.getNumber("iconResourceID");
 	if (table.isBoolean("debugMemoryAllocs")) config.debugMemoryAllocs = table.getBoolean("debugMemoryAllocs");
 
@@ -506,7 +506,7 @@ void parseConfigFromLuaTable(App::Configuration& config, LuaTable& table) //446F
 	if (table.isTable("autoOrientations"))
 	{
 		LuaTable orientationTypes = table.getTable("autoOrientations");
-		for (int i = 0; i < orientationTypes.isNumber(i); i++)
+		for (int i = 0; orientationTypes.isNumber(i); i++)
 			config.autoOrientations.push_back((Context::OrientationType)orientationTypes.getNumber(i));
 	}
 
@@ -517,13 +517,10 @@ void parseConfigFromLuaTable(App::Configuration& config, LuaTable& table) //446F
 	if (table.isTable("renderer"))
 	{
 		LuaTable renderers = table.getTable("renderer");
-        for (int i = 0; i < renderers.isString(i); i++)
+        for (int i = 0; renderers.isString(i) && i < Context::PLATFORM_COUNT; i++)
         {
             if (renderers.getString(i) == Context::getString((Context::PlatformType)i))
             {
-                if (i == Context::PLATFORM_COUNT)
-                    break; //Too many.
-
                 config.renderer.push_back((Context::PlatformType)i);
             }
         }
