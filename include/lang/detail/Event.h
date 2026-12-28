@@ -11,7 +11,7 @@ namespace lang
 
         namespace detail
         {
-            template <class Signature> class EventHandle : //33
+            template <class Signature> struct EventHandle : //33
                 public Object
             {
             public:
@@ -21,18 +21,18 @@ namespace lang
                 {
                 }
 
-                ~EventHandle(); //43
-                //{
-                    //if (isActive()) //45
-                        //delete this;
-                //}
+                ~EventHandle() //43
+                {
+                    if (isActive()) //45
+                        destructLink(m_link); //46
+                }
 
-                bool isActive() const; //49
-                //{
-                    //return ?
-                //}
+                bool isActive() const //49
+                {
+                    return m_link != 0;
+                }
 
-                void disable(); //54
+                void disable(); //54 | Never seen.
 
                 //57?
                 //58?
@@ -40,10 +40,8 @@ namespace lang
                 Link* m_link; //60
                 Signature m_func; //61
 
-
                 //69 rhs
             };
-
         }
     }
 }

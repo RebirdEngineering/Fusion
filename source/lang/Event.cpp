@@ -17,26 +17,18 @@ Link::Link(const std::function<Status(Link*, Status)>& func) //12
 Link::~Link()
 {
 	disconnect();
-	//m_status = DESTRUCTED;
-	//if (m_changeStatus)
-		//m_changeStatus.assign(m_status, DISCONNECTED + DESTRUCTED);
 }
 
 void Link::connect()
 {
-	//if (!m_changeStatus) //?
-		//throw();
-
-	//m_changeStatus.assign(m_status, CONNECTED);
+	m_status = m_changeStatus(this, CONNECTED); //25
 }
 
 void Link::disconnect()
 {
-	//if (!m_changeStatus) //?
-		//throw();
-
-	//m_changeStatus.assign(m_status, DISCONNECTED);
+	m_status = m_changeStatus(this, DISCONNECTED); //30
 }
+
 namespace
 {
 	static Mutex s_mutex; //40
@@ -68,8 +60,8 @@ namespace detail
 void process(float dt) //66
 {
 	//P(Link)(RUN); //68 operator()
-	// 
-	//Mutex::Lock(s_mutex);
+	//
+	//Mutex::Lock(&s_mutex);
 	//operator(); //90
 }
 

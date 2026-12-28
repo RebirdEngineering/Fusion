@@ -28,7 +28,7 @@ main()
 
 	catch (Exception e)
 	{
-		LANG_LOG_ERROR("Framework", "Caught runtime exception: %s", e.what); //360
+		LANG_LOG_ERROR("Framework", "Caught runtime exception: %s", e.what()); //360
 	}
 
 	catch (...)

@@ -6,17 +6,17 @@
 
 namespace lang
 {
-    namespace event
+    namespace event //10
     {
         typedef int event_id_t; //31
 
-        template <class Signature> class Event //40
+        template <class Signature> struct Event //40
         {
         public:
             Event(); //42
             bool operator<(const Event& rhs) const; //43
 
-            event_id_t id(); //45
+            event_id_t id() { return m_id; } //45
 
         private:
             event_id_t m_id; //48
@@ -35,7 +35,7 @@ namespace lang
             {
             public:
                 StorageState(); //103
-                std::vector <P(Signature)> listeners; //104
+                std::vector<P(Signature)> listeners; //104
                 CallState state; //105
             };
 
@@ -58,7 +58,8 @@ namespace lang
 
         }
 
-        class Link : public Object //114
+        class Link : //144
+            public Object
         {
         public:
             enum Status //148
@@ -74,7 +75,10 @@ namespace lang
 
             void disconnect(); //169
 
-            Status status() const; //174
+            Status status() const //174
+            {
+                return m_status;
+            }
 
             Link(const std::function<Status(Link*, Status)>& func); //180
 
@@ -85,6 +89,8 @@ namespace lang
             Link(const Link&); //188
             Link& operator=(const Link&); //189
         };
+
+        static void clearEvents(); //Not on iOS
 
         template <class EventType, class Signature, class F> P(Link) listen() //196
         {
