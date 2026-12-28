@@ -226,7 +226,7 @@ public:
 	 * Returns value at specified stack position.
 	 * @exception LuaException If types do not match.
 	 */
-	template <class T> void toValue(int index, T v); //223 | TODO
+	template <class T> void toValue(int index, T& v) { v = (T)(toNumber(index)); } //223 | Correct?
 
 	/**
 	 * Returns value at specified stack position.
@@ -282,7 +282,7 @@ public:
 	/** Pushes value onto the Lua stack. */
 	void pushValue( bool v )					{pushBoolean(v);} //277
 
-	template <class T> void pushValue(T v); //282, int, float
+	template <class T> typename std::enable_if<std::is_integral<T>::value || std::is_floating_point<T>::value, void>::type pushValue(T v) { pushNumber((float)v); }; //282, int, float | pushValue<int> | Correct?
 	
 	/** Pushes value onto the Lua stack. */
 	void pushValue( const std::string& v )		{pushString(v);} //285

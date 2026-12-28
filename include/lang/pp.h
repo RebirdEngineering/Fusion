@@ -15,6 +15,7 @@
 #include <cstdlib> //We have to do this since WEBP depends on the original names, they probably ditched the manual typedefs for STD
 #include <cassert>
 #include <assert.h>
+#include <iosfwd>
 //end
 
 /*

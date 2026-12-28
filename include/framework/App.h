@@ -652,7 +652,7 @@ void configure( App::Configuration& config, OSInterface& os);
  */
 framework::App* init(OSInterface* os, gr::Context* context);
 
-void parseConfigFromLuaTable(App::Configuration& config, lua::LuaTable& table); //Does not exist on iOS.
+void parseConfigFromLuaTable(App::Configuration& config, lua::LuaTable& table); //Does not exist on iOS. Likely part of AB GameApp only given Alex on Android and iOS don't have it at all.
 
 
 } // framework

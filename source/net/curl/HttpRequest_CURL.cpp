@@ -39,8 +39,7 @@ public:
 		curl_easy_setopt(curlC, CURLOPT_COOKIEJAR, 0);
 
 #ifdef PLATFORM_ANDROID //Android exclusive functionality. Correct?
-		static bool initialized; //Unofficial
-
+		static bool initialized = false; //Unofficial
 		if (!initialized) //This writes the APK's certificate to data/data/com.rovio.angrybirdsseasons/files, happens on every bootup.
 		{
 			BundleInputStream bndl("data/certificates/cacert.pem");
@@ -226,6 +225,8 @@ private:
 	HttpResponse perform(const std::string& url) //4941E0 | RCS debug (Win32): 10A4A7C5 | Correct?
 	{
 		curl_slist* list = 0; //?
+
+		//493670 on Win
 
 		curl_easy_setopt(curlC, CURLOPT_URL, url.c_str());
 

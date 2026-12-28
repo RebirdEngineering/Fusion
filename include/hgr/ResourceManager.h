@@ -56,7 +56,6 @@ public:
 	virtual ParticleSystem*		getParticleSystem( const std::string& filename, //55
 									const std::string& texturepath="",
 									const std::string& shaderpath="" ) = 0;
-#endif
 };
 
 

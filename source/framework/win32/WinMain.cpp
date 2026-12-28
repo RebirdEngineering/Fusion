@@ -25,7 +25,7 @@ using namespace framework;
 //4F5410(pointer)->lang::string::toUTF16string
 //4655B0->MoveFile
 //41CEF0?
-//41C680?
+//41C680? std find
 //4661D0?
 //446D20 framework::App::path
 
@@ -671,7 +671,7 @@ static LRESULT wndproc( HWND hwnd, UINT msg, WPARAM wp, LPARAM lp ) //538E50 | T
 		for (int i = 0; i < files; i++)
 		{
 			DragQueryFileW((HDROP)wp, i, szF, sizeof(szF) / 2);
-
+			//string::toUTF16string
 		}
 
 		break;

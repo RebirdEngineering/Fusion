@@ -39,7 +39,7 @@ namespace lang
 
 		~unique_base() //46
 		{
-			Deleter{}(m_pointer); //48
+			Deleter()(this->m_pointer); //48
 		}
 
 		void swap(unique_base& other) //51 | Unknown parameters. Guess? Not seen on iOS and RCSSDK.
@@ -57,7 +57,7 @@ namespace lang
 
 		T* get() const //68
 		{
-			return m_pointer;
+			return this->m_pointer;
 		}
 
 		typedef T* (*safe_bool_t)(const unique_base*); //74 | Correct?
@@ -76,8 +76,8 @@ namespace lang
 
 		void reset(T* pointer) //89
 		{
-			Deleter{}(m_pointer);
-			*this->m_pointer = pointer; //91
+			Deleter()(this->m_pointer);
+			this->m_pointer = pointer; //91
 		}
 
 	protected:

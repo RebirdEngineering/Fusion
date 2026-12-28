@@ -55,13 +55,13 @@ public:
 
 	JSON(const JSON& other); //114
 
-	template <class Integral> explicit JSON(Integral value, std::enable_if<std::is_integral<Integral>::value, void>::type*) : //122 | rcs::Wallet::WalletImpl::writeRecoveryData calls this set to 1 | Correct?
+	/*template <class Integral> explicit JSON(Integral value, std::enable_if<std::is_integral<Integral>::value, void>::type*) : //122 | rcs::Wallet::WalletImpl::writeRecoveryData calls this set to 1 | Correct?
 		lang::Object(),
 		m_type(Number),
 		m_double(value),
 		m_int64(value)
 	{
-	}
+	}*/
 
 	explicit JSON(bool value); //130
 

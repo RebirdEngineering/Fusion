@@ -4,14 +4,14 @@
 namespace audio
 {
 
-class AudioConfiguration
+class AudioConfiguration //11
 {
 public:
-	AudioConfiguration(int channels = 2, int bitsPerSample = 16, int samplesPerSound = 44100);
+	AudioConfiguration(int channels = 2, int bitsPerSample = 16, int samplesPerSound = 44100); //14
 
-	int m_channels;
-	int m_bitsPerSample;
-	int m_samplesPerSecond;
+	int m_channels; //21
+	int m_bitsPerSample; //22
+	int m_samplesPerSecond; //23
 };
 
 }

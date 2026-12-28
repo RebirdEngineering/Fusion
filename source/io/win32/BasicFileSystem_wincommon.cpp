@@ -16,19 +16,22 @@
 
 using namespace lang;
 
-int getAttributes(std::string path, WIN32_FILE_ATTRIBUTE_DATA data) //466250 | Recover name from assert in ABC 4.0.0
+namespace
 {
-	if (!GetFileAttributesExW(string::towstring(path).c_str(), GetFileExInfoStandard, &data))
-		return data.dwFileAttributes;
-
-	int error = GetLastError();
-
-	if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
+	int getAttributes(std::string path, WIN32_FILE_ATTRIBUTE_DATA data) //466250 | Recover name from assert in ABC 4.0.0
 	{
-		LANG_LOG_WARNING("BasicFileSystem", "GetFileAttributesExW: %s", ); //49 (ABC 4.0.0 PC and WP8)
-	}
+		if (!GetFileAttributesExW(string::towstring(path).c_str(), GetFileExInfoStandard, &data))
+			return data.dwFileAttributes;
 
-	return -1;
+		int error = GetLastError();
+
+		if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
+		{
+			LANG_LOG_WARNING("BasicFileSystem", "GetFileAttributesExW: %s", ); //49 (ABC 4.0.0 PC and WP8)
+		}
+
+		return -1;
+	}
 }
 
 namespace io
@@ -60,7 +63,7 @@ namespace io
 		return false;
 	}
 
-	bool BasicFileSystem::exists(const std::string& path) //466310(?) | TODO
+	bool BasicFileSystem::exists(const std::string& path) //466310 | TODO
 	{
 		return sub_466250(PathName(path).toString());
 	}
@@ -77,12 +80,24 @@ namespace io
 
 	void BasicFileSystem::touch(const std::string& path) //TODO | 4674E0
 	{
-		/*HANDLE file = CreateFileW();
-
+		std::wstring s = string::towstring(path);
+		HANDLE file = CreateFileW(s.c_str(), FILE_WRITE_ATTRIBUTES | GENERIC_READ, 0, 0, OPEN_ALWAYS, 0, 0);
 		if (file == INVALID_HANDLE_VALUE)
 		{
-			throwError(IOException(Format("Failed to open file ({0}): {1}", )))
-		}*/
+			//throwError(IOException(Format("Failed to open file ({0}): {1}", path, )))
+		}
+
+		SYSTEMTIME stime;
+		FILETIME ts;
+		GetSystemTime(&stime);
+		SystemTimeToFileTime(&stime, &ts);
+
+		if (!SetFileTime(file, 0, 0, &ts))
+		{
+			CloseHandle(file);
+
+			//throwError(IOException(Format("Failed to set mtime ({0}): {1}", path, )))
+		}
 	}
 
 	void BasicFileSystem::copy(const std::string& path, const std::string& newPath, bool createMissingDirectories) //TODO

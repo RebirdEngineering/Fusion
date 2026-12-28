@@ -476,60 +476,6 @@ bool App::setControlsPresent(bool)
 	return true;
 }
 
-#ifndef PLATFORM_IOS //Inexistent on iOS but exists on Android, OSX and PC. Is this part of AB or the engine itself?
-void parseConfigFromLuaTable(App::Configuration& config, LuaTable& table) //446F10 | Correct?
-{
-	if (table.isString("name")) config.name = table.getString("name");
-	if (table.isNumber("width")) config.width = table.getNumber("width");
-	if (table.isNumber("height")) config.height = table.getNumber("height");
-	if (table.isNumber("bits")) config.bits = table.getNumber("bits");
-	if (table.isBoolean("fullscreen")) config.fullscreen = table.getBoolean("fullscreen");
-	if (table.isBoolean("showCursor")) config.showCursor = table.getBoolean("showCursor");
-	if (table.isBoolean("depthbuffer")) config.depthbuffer = table.getBoolean("depthbuffer");
-	if (table.isBoolean("captureMouse")) config.captureMouse = table.getBoolean("captureMouse");
-	if (table.isString("dllPath")) config.dllPath = table.getString("dllPath");
-	if (table.isString("iconResourceID")) config.iconResourceID = table.getNumber("iconResourceID");
-	if (table.isBoolean("debugMemoryAllocs")) config.debugMemoryAllocs = table.getBoolean("debugMemoryAllocs");
-
-	if (table.isNumber("orientation"))
-	{
-        int orientation = table.getNumber("orientation");
-		switch (orientation)
-		{
-            case 270: config.orientation = Context::ORIENTATION_270;
-			case 180: config.orientation = Context::ORIENTATION_180;
-			case 90: config.orientation = Context::ORIENTATION_90;
-			default: config.orientation = Context::ORIENTATION_0;
-		}
-	}
-
-	if (table.isTable("autoOrientations"))
-	{
-		LuaTable orientationTypes = table.getTable("autoOrientations");
-		for (int i = 0; orientationTypes.isNumber(i); i++)
-			config.autoOrientations.push_back((Context::OrientationType)orientationTypes.getNumber(i));
-	}
-
-	if (table.isNumber("framerate")) config.framerate = table.getNumber("framerate");
-	if (table.isString("publisher")) config.publisher = table.getString("publisher");
-	if (table.isString("product")) config.product = table.getString("product");
-
-	if (table.isTable("renderer"))
-	{
-		LuaTable renderers = table.getTable("renderer");
-        for (int i = 0; renderers.isString(i) && i < Context::PLATFORM_COUNT; i++)
-        {
-            if (renderers.getString(i) == Context::getString((Context::PlatformType)i))
-            {
-                config.renderer.push_back((Context::PlatformType)i);
-            }
-        }
-	}
-
-	if (table.isBoolean("singleton")) config.singleton = table.getBoolean("singleton");
-}
-#endif
-
 } // framework
 
 // Copyright (C) 2004-2006 Pixelgene Ltd. All rights reserved. Consult your license regarding permissions and restrictions.

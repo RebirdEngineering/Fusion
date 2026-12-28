@@ -9,8 +9,8 @@
 #ifdef PLATFORM_WIN32
 typedef HANDLE ThreadHandle; //Multiplatform handle
 #else //TODO
-//typedef __darwin_pthread_t ThreadHandle;
-//typedef _opaque_pthread_t* ThreadHandle;
+//typedef __darwin_pthread_t ThreadHandle; //18
+//typedef _opaque_pthread_t* ThreadHandle; //30
 #endif
 
 BEGIN_NAMESPACE(lang)

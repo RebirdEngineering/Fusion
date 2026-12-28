@@ -233,7 +233,7 @@ namespace string
 		}
 	}
 
-std::string string::toUTF8string(const u16string& str) //402-436 | Correct? | similar to KA3D [int String::getBytes( void* buf, int bufsize, Converter&encoder ) const]
+std::string string::toUTF8string(const u16string& str) //402-436 | Correct? | similar to KA3D [int String::getBytes( void* buf, int bufsize, Converter&encoder ) const] | 4F4FE0
 {
 	std::string result; //404
 
@@ -428,7 +428,7 @@ u32string string::toUTF32string(const std::wstring& str) //Not on iOS.
 	return tou32stringimpl(str);
 }
 
-std::wstring string::towstring(const std::string& str) //Not on iOS.
+std::wstring string::towstring(const std::string& str) //Not on iOS. | 4F5410
 {
 	return towstringimpl(str);
 }
