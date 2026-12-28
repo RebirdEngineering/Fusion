@@ -309,7 +309,8 @@ App::Configuration::Configuration() //?-292
 App::App( OSInterface* os, //294-307
     const std::string& dataPath) : //295
 	m_os( os ),
-	m_quit( false )
+	m_quit( false ),
+    m_returnCode(0)
 {
 	assert( !sm_app ); //Unofficial
 	sm_app = this;
