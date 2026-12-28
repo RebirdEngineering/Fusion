@@ -59,9 +59,9 @@ namespace pf
 			return m_listener;
 		}
 
-		std::string* executeJavaScript(std::string javaScript) //TODO
+		std::string* executeJavaScript(std::string javaScript)
 		{
-			std::string* result;
+			std::string* result = 0;
 			return result;
 		}
 

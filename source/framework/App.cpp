@@ -352,7 +352,7 @@ void App::activate( bool /*active*/ ) //335
 	for ( int i = 0 ; i < KEY_COUNT ; ++i ) //337
 		setKeyDown( (KeyType)i, false ); //338
 
-    touchCancel();
+    touchCancel(); //342
 }
 
 void App::loadFromUrl(const std::string& url) //345

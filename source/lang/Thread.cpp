@@ -176,10 +176,10 @@ void executeThread(void* data) //228 | TODO
         LANG_LOG_ERROR("", "Unhandled exception, terminating. Exception message: %s", e.what()) //242
     }
 
-    //catch()
+    catch(...)
     {
-    //LANG_LOG_ERROR("", "Unhandled exception, terminating") //248*/
-    //}
+    LANG_LOG_ERROR("", "Unhandled exception, terminating") //248
+    }*/
 }
 
 void* threadFunc(void* data) //4F45B0 | 271

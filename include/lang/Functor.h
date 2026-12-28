@@ -43,17 +43,17 @@ template <class R, class T, class I, class B1, class B2, class B3, class B4, cla
     inst->*f(a1, a2, a3, a4);
 }
 
-template <class R, class T, class I, class B1, class B2, class B3, class B4, class B5, class A1, class A2, class A3, class A4, class A5> void callFunc(R(T::* f)(B1, B2, B3, B4, B5), I inst, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5) //Never seen in ABS 4.1.0 but accoridng to line numbers these likely remained.
+template <class R, class T, class I, class B1, class B2, class B3, class B4, class B5, class A1, class A2, class A3, class A4, class A5> void callFunc(R(T::* f)(B1, B2, B3, B4, B5), I inst, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5) //Never seen in ABS 4.1.0 but according to line numbers these likely remained.
 {
     inst->*f(a1, a2, a3, a4, a5);
 }
 
-template <class R, class T, class I, class B1, class B2, class B3, class B4, class B5, class B6, class A1, class A2, class A3, class A4, class A5, class A6> void callFunc(R(T::* f)(B1, B2, B3, B4, B5, B6), I inst, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6) //Never seen in ABS 4.1.0 but accoridng to line numbers these likely remained.
+template <class R, class T, class I, class B1, class B2, class B3, class B4, class B5, class B6, class A1, class A2, class A3, class A4, class A5, class A6> void callFunc(R(T::* f)(B1, B2, B3, B4, B5, B6), I inst, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6) //Never seen in ABS 4.1.0 but according to line numbers these likely remained.
 {
     inst->*f(a1, a2, a3, a4, a5, a6);
 }
 
-template <class R, class T, class I, class B1, class B2, class B3, class B4, class B5, class B6, class B7, class A1, class A2, class A3, class A4, class A5, class A6, class A7> void callFunc(R(T::* f)(B1, B2, B3, B4, B5, B6, B7), I inst, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6, A7 a7) //Never seen in ABS 4.1.0 but accoridng to line numbers these likely remained.
+template <class R, class T, class I, class B1, class B2, class B3, class B4, class B5, class B6, class B7, class A1, class A2, class A3, class A4, class A5, class A6, class A7> void callFunc(R(T::* f)(B1, B2, B3, B4, B5, B6, B7), I inst, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6, A7 a7) //Never seen in ABS 4.1.0 but according to line numbers these likely remained.
 {
     inst->*f(a1, a2, a3, a4, a5, a6, a7);
 }
@@ -185,7 +185,10 @@ private:
         f();
     }
 public:
-    template <class F> Functor(F f); //479?
+    template <class F> Functor(F f) //479?
+    {
+        m_func = f;
+    }
 
     Functor(); //488
 
@@ -209,13 +212,30 @@ public:
     
     template <class R, class T, class I, class B1, class B2, class B3, class B4, class B5, class A1, class A2, class A3, class A4, class A5> Functor(R(T::* f)(B1, B2, B3, B4, B5), I inst, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5); //607?
 
-    ~Functor(); //638
+    template <class R, class T, class I, class B1, class B2, class B3, class B4, class B5, class B6, class A1, class A2, class A3, class A4, class A5, class A6> Functor(R(T::* f)(B1, B2, B3, B4, B5), I inst, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6); //Never seen in ABS 4.1.0 but according to line numbers these likely remained.
 
-    void operator()(); //642
+    template <class R, class T, class I, class B1, class B2, class B3, class B4, class B5, class B6, class B7, class A1, class A2, class A3, class A4, class A5, class A6, class A7> Functor(R(T::* f)(B1, B2, B3, B4, B5), I inst, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6, A7 a7); //Never seen in ABS 4.1.0 but according to line numbers these likely remained.
 
-    Functor(const Functor& other); //647
+    ~Functor() //638
+    {
+        delete m_func;
+    }
 
-    Functor& operator=(const Functor&); //652
+    void operator()() //642
+    {
+        if (m_func != 0)
+            m_func->operator()();
+    }
+
+    Functor(const Functor& other) //647
+    {
+        m_func = other.m_func->clone(); //649
+    }
+
+    Functor& operator=(const Functor& other) //652 | Unknown use and var.
+    {
+        *this = other;
+    }
 
 private:
     FuncBase* m_func; //664
