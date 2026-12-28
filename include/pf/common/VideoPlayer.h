@@ -77,7 +77,7 @@ bool VideoPlayer::isPaused() const
 	return m_impl->isPaused(); //84
 }
 
-bool VideoPlayer::isSupported()
+bool VideoPlayer::isSupported() //False on Roku
 {
 	return m_impl->isSupported();
 }

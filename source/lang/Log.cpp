@@ -34,7 +34,7 @@ namespace
 
 	static Data* s_data; //41
 
-	std::string stringify(const char* fmt, va_list args) //43-56 | Correct? There is
+	std::string stringify(const char* fmt, va_list args) //43-56 | Correct?
 	{
 		s_data->mutex.lock(); //45
 

@@ -5,7 +5,7 @@ USING_NAMESPACE(math)
 
 BEGIN_NAMESPACE(pf)
 
-class Accelerometer::Impl : public Object //Win32+OSX+WP8
+class Accelerometer::Impl : public Object //Win32+OSX+WP8+Roku
 {
 public:
 	Impl()
