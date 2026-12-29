@@ -2,6 +2,7 @@
 #define _LANG_EVENT_H
 
 #include <lang/Object.h>
+#include <lang/detail/Event.h>
 #include <functional>
 
 namespace lang
@@ -22,6 +23,19 @@ namespace lang
             event_id_t m_id; //48
         };
 
+        template <class Signature> struct SourcedEvent //71
+        {
+        public:
+            SourcedEvent(); //73
+
+            bool operator<(const Event& rhs) const; //75
+
+            template <class T> SourcedEvent operator()(const T&) const; //81
+
+        private:
+            event_id_t m_id; //84
+        };
+
         /*template <class Event, class Signature, float& A1, float& A2, float& A3, float& A4> void call()
         {
             //static StorageState storage;
@@ -35,20 +49,24 @@ namespace lang
             {
             public:
                 StorageState(); //103
-                std::vector<P(Signature)> listeners; //104
+                std::vector<P(EventHandle<Signature>)> listeners; //104
                 CallState state; //105
             };
 
-            template <class EventType, class Signature> StorageState<Signature>* getStorage(Event<Signature> e, bool create); //109
-            /*{
+            template <class EventType, class Signature> StorageState<Signature>* getStorage(const Event<Signature>& e, bool create) //109
+            {
                 typedef std::map<Event<Signature>, StorageState<Signature>> Storage; //111
                 static Storage storage; //112
 
-                Storage::iterator it = storage.find(e); //119
+                if (create)
+                    return &storage[e];
 
-                Link* link; //224
-                return it;
-            }*/
+                Storage::iterator it = storage.find(e); //119
+                if (it != storage.end())
+                    return &it->second;
+
+                return 0;
+            }
 
             //template <class EventType, float& A1, float& A2, float& A3, float& A4> void call()
             //{
@@ -92,18 +110,30 @@ namespace lang
 
         static void clearEvents(); //Not on iOS
 
-        template <class EventType, class Signature, class F> P(Link) listen() //196
+        //template <class EventType, class Signature, class F> P(Link) listen(const EventType& e, const F& func) //196
+        //{
+        //    StorageState<Signature> storage = detail::getStorage<EventType, Signature>(e, true); //198
+        //    auto statusChange; //199 //Status operator(Link* link, Status newstatus);
+        //    
+        //    //203
+        //    
+        //    //::iterator it //208
+        //
+        //    Link* link; //224
+        //    link->connect(); //225
+        //
+        //    return link;
+        //}
+
+        template <class EventType, class Signature> void call() //260
         {
-            //Status operator(Link* link, Status newstatus); //199
-            
-            //203
-            
-            //::iterator it //208
+            assert(storage->state == detail::Idle && "recursive call to event"); //262 (RCSSDK debug)
+            StorageState<Signature> detail::getStorage(); //269
         }
 
-        template <class EventType, class Signature, class A1> void call() //267
+        template <class EventType, class Signature, class A1> void call(Event<Signature> e, A1 a1) //267
         {
-            //StorageState<Signature> storage(); //269
+            StorageState<Signature> detail::getStorage(); //269
         }
 
         template <class EventType, class Signature, class A1, class A2> void call() //274

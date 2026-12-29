@@ -1,4 +1,4 @@
-#include <lang/detail/Event.h>
+#include <lang/Event.h>
 #include <lang/Mutex.h>
 
 namespace lang
@@ -59,7 +59,7 @@ namespace detail
 
 void process(float dt) //66
 {
-	//P(Link)(RUN); //68 operator()
+	//P(Link) link = listen(RUN, process(dt)); //68 operator()
 	//
 	//Mutex::Lock(&s_mutex);
 	//operator(); //90
@@ -67,4 +67,3 @@ void process(float dt) //66
 
 }
 }
-//}

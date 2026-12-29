@@ -1,7 +1,8 @@
 #ifndef _LANG_DETAIL_EVENT_H
 #define _LANG_DETAIL_EVENT_H
 
-#include <lang/Event.h>
+//#include <lang/Event.h>
+#include <lang/Object.h>
 
 namespace lang
 {

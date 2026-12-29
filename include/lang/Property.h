@@ -1,54 +1,76 @@
 #ifndef _LANG_PROPERTY_H
 #define _LANG_PROPERTY_H
 
-#include <lang/Object.h>
 #include <lang/FastDelegate.h>
 #include <lang/Event.h>
 
-BEGIN_NAMESPACE(lang)
+namespace lang
+{
 
-template <class T> class ValueAccessorModifier
+template <class T> class ValueAccessorModifier //15
 {
 public:
-	ValueAccessorModifier();
-	ValueAccessorModifier(const T&);
-	void set(const T&);
-	const T& get() const;
+	ValueAccessorModifier(); // : m_value(0) {} //18 | Never seen.
+	ValueAccessorModifier(const T& value) : m_value(value) {} //19
+	void set(const T& value) { m_value = value; } //20
+	const T& get() const { return m_value; } //21
+
 protected:
-	T m_value;
+	T m_value; //24
 };
 
-template <class T, class Storage> class Property
+template <class T, class Storage = ValueAccessorModifier<T>> class Property //37
 {
 public:
-	//static const SourcedEvent<T, T, T> CHANGED;
-	Property();
+	static const event::SourcedEvent<void(Property&, const T&)> CHANGED; //41
 
-	~Property();
+	Property(); // : m_value(), m_attached(false), m_setFunction(0) {} //44 | Never seen.
 
-	Property(const T&);
+	~Property(); //46 | Never seen.
+	//{}
 
-	const T& get() const;
+	Property(const T& value) : m_value(value), m_attached(false), m_setFunction() //49
+	{}
 
-	void set(const T&) const;
+	const T& get() const //52
+	{
+		return m_value.get();
+	}
 
-	Property operator=(const T&);
+	void set(const T& value) //58
+	{
+		if (m_attached && value != m_value.get())
+			m_value.set(value);
+	}
 
-	const T& operator=(const Property&);
+	Property& operator=(const T& value); // { return } //64 | Never seen.
 
-	void setFunction(const FastDelegate<T>, ValueAccessorModifier<T>&);
+	operator const T& () const //67
+	{
+		return get();
+	}
 
-	void attach();
+	void setFunction(const FastDelegate<void(Property&)>& setFunction); //{ m_setFunction = setFunction; } //70
 
-	void detach();
+	void attach() //76
+	{
+		//assert(!(m_flags & ATTACHED)) //178 in RCS | Newer revision.
+		m_attached = true;
+	}
 
-	P(NS(event, Link)) listen(const FastDelegate<T>, ValueAccessorModifier<T>&);
+	void detach() //82
+	{
+		m_attached = false;
+	}
 
-	bool setFunctionSet(const FastDelegate<T>, ValueAccessorModifier<T>&);
+	P(NS(event, Link)) listen(const FastDelegate<void(Property&, const T&)>&); //88
+
+	bool setFunctionSet(const lang::FastDelegate<void(Property&)>& set) { m_setFunction = set; } //93 | Never seen.
+
 private:
-	ValueAccessorModifier<T> m_value;
-	bool m_attached;
-	NS(lang, FastDelegate)<void T> m_setFunction;
+	Storage m_value; //96
+	bool m_attached; //97
+	FastDelegate<void T> m_setFunction;
 };
 
 }
