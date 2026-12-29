@@ -47,6 +47,6 @@ Legal notes:
 - The decompilation project does not include any assets - you need to get them from your own copy of a game using it.
 - For development on Apple platforms, a local copy of their SDKs must be manually included.
 
-Project initially started by LolHacksRule. No AI is directly used for the decompiled code. Any PRs entirely using AI will be denied.
+Project initially started by LolHacksRule. AI assistance is used but the project (in private) was started way before it was a thing and is strictly done to verify accuracy with handcrafted human code taking priority whenever possible. If you still find that use of it as a problem, then please do not use this repo. Any PRs entirely using AI will be denied.
 
 The original semi-open-source KA3D engine can be found at https://sourceforge.net/projects/ka3d/. Original engine belongs to Rovio.
