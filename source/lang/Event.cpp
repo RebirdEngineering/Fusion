@@ -8,15 +8,15 @@ namespace event
 
 static Event<void(std::function<void()>)> RUN; //10
 
-Link::Link(const std::function<Status(Link*, Status)>& func) //12
+Link::Link(const std::function<Status(Link*, Status)>& func) : //12
+	m_changeStatus(func),
+	m_status(DISCONNECTED)
 {
-	//m_changeStatus.assign(func, 2);
-	m_status = DISCONNECTED;
 }
 
 Link::~Link()
 {
-	disconnect();
+	disconnect(); //20
 }
 
 void Link::connect()
@@ -51,18 +51,25 @@ namespace detail
 		s_staging.push_back(std::make_pair(delay, event));
 	}
 
-	void destructLink(Link* link) //60
+	void destructLink(Link* link) //60 | Supposed to set DESTRUCTED | TODO
 	{
 		delete link;
 	}
 }
 
-void process(float dt) //66
+void process(float dt) //66 | TODO
 {
-	//P(Link) link = listen(RUN, process(dt)); //68 operator()
+	//P(Link) link = listen(RUN, std::function<void(float))(process(dt))); //68 operator()
 	//
 	//Mutex::Lock(&s_mutex);
 	//operator(); //90
+}
+
+void clearEvents() //Present in RCSSDK but unused.
+{
+	s_queue.clear();
+	s_staging.clear();
+	nextEvent = 0;
 }
 
 }

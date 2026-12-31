@@ -7,7 +7,7 @@
 namespace lang
 {
 
-template <class T> class ValueAccessorModifier //15
+template <class T> struct ValueAccessorModifier //15
 {
 public:
 	ValueAccessorModifier(); // : m_value(0) {} //18 | Never seen.
@@ -22,7 +22,7 @@ protected:
 template <class T, class Storage = ValueAccessorModifier<T>> class Property //37
 {
 public:
-	static const event::SourcedEvent<void(Property&, const T&)> CHANGED; //41
+	//static const event::SourcedEvent<void(Property&, const std::string&)> CHANGED; //41 | TODO
 
 	Property(); // : m_value(), m_attached(false), m_setFunction(0) {} //44 | Never seen.
 
@@ -63,14 +63,14 @@ public:
 		m_attached = false;
 	}
 
-	P(NS(event, Link)) listen(const FastDelegate<void(Property&, const T&)>&); //88
+	Ptr<event::Link> listen(const FastDelegate<void(Property&, const T&)>&); //88
 
 	bool setFunctionSet(const lang::FastDelegate<void(Property&)>& set) { m_setFunction = set; } //93 | Never seen.
 
 private:
 	Storage m_value; //96
 	bool m_attached; //97
-	FastDelegate<void T> m_setFunction;
+	FastDelegate<void (T)&> m_setFunction;
 };
 
 }

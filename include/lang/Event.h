@@ -3,6 +3,8 @@
 
 #include <lang/Object.h>
 #include <lang/detail/Event.h>
+#include <lang/Property.h>
+//#include <lang/ScopeExit.h>
 #include <functional>
 
 namespace lang
@@ -14,8 +16,8 @@ namespace lang
         template <class Signature> struct Event //40
         {
         public:
-            Event(); //42
-            bool operator<(const Event& rhs) const; //43
+            Event() : m_id(detail::getNextID()) {}  //42
+            bool operator<(const Event& rhs) const { return m_id < rhs.m_id; } //43
 
             event_id_t id() { return m_id; } //45
 
@@ -26,20 +28,20 @@ namespace lang
         template <class Signature> struct SourcedEvent //71
         {
         public:
-            SourcedEvent(); //73
+            SourcedEvent() : m_id(detail::getNextID()), m_source(0) {} //73
 
-            bool operator<(const Event& rhs) const; //75
+            bool operator<(const SourcedEvent& rhs) const; //75 | Never seen on iOS (TODO)
+            /*{
+                return m_id == rhs.m_id ?
+                    m_source < rhs.m_source : m_id < rhs.m_id;
+            }*/
 
-            template <class T> SourcedEvent operator()(const T&) const; //81
+            template <class T> SourcedEvent operator()(const SourcedEvent&, const Property<T>&) const; //{ return *this; }; //81 | Never seen on iOS (TODO)
 
         private:
             event_id_t m_id; //84
+            const void* m_source; //85 | Correct?
         };
-
-        /*template <class Event, class Signature, float& A1, float& A2, float& A3, float& A4> void call()
-        {
-            //static StorageState storage;
-        }*/
 
         namespace detail
         {
@@ -48,7 +50,7 @@ namespace lang
             template <class Signature> struct StorageState //101
             {
             public:
-                StorageState(); //103
+                StorageState() : listeners(0), state(Idle) {} //103
                 std::vector<P(EventHandle<Signature>)> listeners; //104
                 CallState state; //105
             };
@@ -67,13 +69,6 @@ namespace lang
 
                 return 0;
             }
-
-            //template <class EventType, float& A1, float& A2, float& A3, float& A4> void call()
-            //{
-            //public: StorageState storage; private: operator();
-            //}
-            //template <class EventType, class Signature> void getStorage()
-
         }
 
         class Link : //144
@@ -108,80 +103,135 @@ namespace lang
             Link& operator=(const Link&); //189
         };
 
-        static void clearEvents(); //Not on iOS
-
-        //template <class EventType, class Signature, class F> P(Link) listen(const EventType& e, const F& func) //196
-        //{
-        //    StorageState<Signature> storage = detail::getStorage<EventType, Signature>(e, true); //198
-        //    auto statusChange; //199 //Status operator(Link* link, Status newstatus);
-        //    
-        //    //203
-        //    
-        //    //::iterator it //208
-        //
-        //    Link* link; //224
-        //    link->connect(); //225
-        //
-        //    return link;
-        //}
-
-        template <class EventType, class Signature> void call() //260
+        template <class EventType, class Signature, class F> P(Link) listen(const Event<Signature>& e, const F& func) //196
         {
-            assert(storage->state == detail::Idle && "recursive call to event"); //262 (RCSSDK debug)
-            StorageState<Signature> detail::getStorage(); //269
+            detail::StorageState<Signature> storage = detail::getStorage<EventType, Signature>(e, true); //198
+            auto statusChange; //199 //Status operator(Link* link, Status newstatus);
+            
+            //203
+            
+            //::iterator it //208
+        
+            Link* link; //224
+            link->connect(); //225
+        
+            return link;
         }
 
-        template <class EventType, class Signature, class A1> void call(Event<Signature> e, A1 a1) //267
+        /*#define EVENT_CALLBACK(event, ...) \ //TODO
+        auto* storage = detail::getStorage(event, false); \
+        if (event_storage) \
+        { \
+            storage->state = detail::Active; \
+            auto& listeners = storage->listeners; \
+            const std::size_t count = listeners.size(); \
+            ScopeExit<void<...>> _scopeExit; \
+            for (std::size_t i = 0; i < count; i++) \
+            { \
+                if (listeners[i]->isActive()) \
+                    listeners[i]->callback(std::function<void()>(signature)); \
+            } \
+                \
+                    if (storage->state == detail::Dirty) \
+                    { \
+                        listeners.erase(std::remove(listeners.begin(), listeners.end(), 0), listeners.end()); \
+                    } \
+                        storage->state = detail::Idle; \
+        }
+        #undef EVENT_CALLBACK*/
+
+        template <class EventType, class Signature> void call(const Event<Signature>& e) //260
         {
-            StorageState<Signature> detail::getStorage(); //269
+            //262 | assert(storage->state == detail::Idle && "recursive call to event"); //262 (RCSSDK debug)
         }
 
-        template <class EventType, class Signature, class A1, class A2> void call() //274
+        template <class EventType, class Signature, class A1> void call(const Event<Signature>& e, A1 a1) //267
         {
+            //EVENT_CALLBACK(e, a1); //detail::StorageState<Signature>* storage = detail::getStorage(e, false); //269 | size_t i [] it .begin() scopeExit count listeners
         }
 
-        template <class EventType, class Signature, class A1, class A2, class A3> void call() //281
+        template <class EventType, class Signature, class A1, class A2> void call(const Event<Signature>& e, A1 a1, A2 a2) //274
         {
-            //StorageState<Signature> storage(); //283
+           //size_t i //it; //276
         }
 
-        template <class EventType, class Signature, class A1, class A2, class A3, class A4> void call() //288
+        template <class EventType, class Signature, class A1, class A2, class A3> void call(const Event<Signature>& e, A1 a1, A2 a2, A3 a3) //281
         {
-            //detail::StorageState<Signature> storage = detail::getStorage(); //290 size_t i?
+            //detail::StorageState<Signature> storage = detail::getStorage(e, false), const long unsigned int count = 0, _scopeExit_283, std::vector<Ptr<event::detail::EventHandle>>; //283
+        }
+
+        template <class EventType, class Signature, class A1, class A2, class A3, class A4> void call(const Event<Signature>& e, A1 a1, A2 a2, A3 a3, A4 a4) //288
+        {
+            //detail::StorageState<Signature> storage = detail::getStorage(e, false); //290 size_t i?
         }
 
         template <class EventType, class Signature> void post(Event<Signature> e) //315
         {
+            detail::addQueue(0.0f, std::function<void()>( //317
+                [e] {
+                    e();
+                }));
         }
 
-        template <class EventType, class Signature, class A1> void post(Event<Signature> e, A1 a1) //322
+        template <class EventType, class Signature, class A1> void post(const Event<Signature>& e, A1 a1) //322
         {
-            //324
+            detail::addQueue(0.0f, std::function<void()>( //324
+                [e, a1] {
+                    e(a1);
+                }));
         }
 
-        template <class EventType, class Signature, class A1, class A2> void post() //329
+        template <class EventType, class Signature, class A1, class A2> void post(const Event<Signature>& e, A1 a1, A2 a2) //329
         {
-            //331
+            detail::addQueue(0.0f, std::function<void()>( //331
+                [e, a1, a2] {
+                    e(a1, a2);
+                }));
         }
 
-        template <class EventType, class Signature, class A1, class A2, class A3> void post() //336
+        template <class EventType, class Signature, class A1, class A2, class A3> void post(const Event<Signature>& e, A1 a1, A2 a2, A3 a3) //336
         {
-            //338?
+            detail::addQueue(0.0f, std::function<void()>( //338
+                [e, a1, a2, a3] {
+                    e(a1, a2, a3);
+                }));
         }
 
-        template <class EventType, class Signature, class A1, class A2, class A3, class A4> void post() //343
+        template <class EventType, class Signature, class A1, class A2, class A3, class A4> void post(const Event<Signature>& e, A1 a1, A2 a2, A3 a3, A4 a4) //343
         {
-            
+            detail::addQueue(0.0f, std::function<void()>( //345
+                [e, a1, a2, a3, a4] {
+                    e(a1, a2, a3, a4);
+                }));
         }
 
-        template <class EventType, class Signature> void postDelay(float delay, Event<Signature> e) //368
+        template <class EventType, class Signature, class A1, class A2, class A3, class A4, class A5> void post(const Event<Signature>& e, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5) //Never seen.
         {
-            //370
+
         }
 
-        template <class EventType, class Signature, class A1> void postDelay(float delay, Event<Signature> e) //375
+        template <class EventType, class Signature, class A1, class A2, class A3, class A4, class A5, class A6> void post(const Event<Signature>& e, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6) //Never seen.
         {
-            //377
+
+        }
+
+        template <class EventType, class Signature, class A1, class A2, class A3, class A4, class A5, class A6, class A7> void post(const Event<Signature>& e, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6, A7 a7) //Never seen.
+        {
+
+        }
+
+        template <class EventType, class Signature> void postDelay(float delay, const Event<Signature>& e) //368
+        {
+            detail::addQueue(delay, std::function<void()>([e] { //370
+                e();
+                }));
+        }
+
+        template <class EventType, class Signature, class A1> void postDelay(float delay, const Event<Signature>& e, A1 a1) //375
+        {
+            detail::addQueue(delay, std::function<void()>([e, a1] { //377
+                e();
+                }));
         }
     }
 }

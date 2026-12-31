@@ -34,14 +34,15 @@ namespace lang
                 }
 
                 void disable(); //54 | Never seen.
-
-                //57?
-                //58?
+                /*{
+                    m_link = 0;
+                    m_func = 0;
+                }*/
 
                 Link* m_link; //60
                 Signature m_func; //61
 
-                //69 rhs
+                //69 Link* rhs
             };
         }
     }
