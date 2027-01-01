@@ -1,6 +1,8 @@
 #include <game/SystemFont.h>
 #include <lang/String.h>
 
+#import <UIKit/UIKit.h>
+
 using namespace gr;
 using namespace lang;
 
