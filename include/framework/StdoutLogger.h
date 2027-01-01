@@ -5,7 +5,7 @@
 	
 namespace framework //5
 {
-class StdoutLogger : //7 | iOS + Android + Roku only.
+class StdoutLogger : //7 | iOS + Android + + OSX + Roku only.
 	public lang::log::Listener
 {
 public:

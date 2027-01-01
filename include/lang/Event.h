@@ -9,6 +9,9 @@
 
 namespace lang
 {
+    template <class T, class Storage> //Piece of work
+    class Property;
+
     namespace event //10
     {
         typedef int event_id_t; //31
@@ -27,7 +30,6 @@ namespace lang
 
         template <class Signature> struct SourcedEvent //71
         {
-        public:
             SourcedEvent() : m_id(detail::getNextID()), m_source(0) {} //73
 
             bool operator<(const SourcedEvent& rhs) const; //75 | Never seen on iOS (TODO)
