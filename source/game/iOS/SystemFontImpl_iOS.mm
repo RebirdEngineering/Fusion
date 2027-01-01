@@ -201,21 +201,21 @@ class SystemFont::Impl : public Object
 			return Rect(x, y, x + width, y + height); //252
 		}
 
-		const std::vector<std::string>& getAvailableFontNames() //255-270
+		const std::vector<std::string>& getAvailableFontNames() //255-270 | TODO
 		{
-			if (s_fontNames.size() > 0)
+			/*if (s_fontNames.size() > 0)
 			{
 				NSArray* familyNames; //259
 				int i; //260
 				{
 					int j; //262
 				}
-			}
+			}*/
 			
 			return s_fontNames;
 		}
 
-		std::string findBestFontMatch(const std::string& param1, const std::string& param2) //272 | Never seen.
+		std::string findBestFontMatch(const std::string& param1, const std::string& param2) //272 | Never seen. Returning blank
 		{
 			return "";
 		}
